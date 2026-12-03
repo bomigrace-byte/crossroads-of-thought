@@ -69,4 +69,8 @@ python -m crossroads.cli 욕망
 pytest -q
 ```
 
-`artifact.html`은 Claude 아티팩트로 만든 첫 버전(브라우저 안에서 Claude를 직접 부르는 단일 페이지)입니다.
+`artifact.html`은 claude.ai 아티팩트 버전입니다. 보는 사람의 claude.ai 계정으로 Claude를 불러 API 비용 없이 품질을 검증하는 데 씁니다. 연결·질문 원칙은 `crossroads/prompts.py`의 `PRINCIPLES` 하나를 Python 에이전트와 함께 씁니다. 원칙을 고친 뒤에는 아래 명령으로 아티팩트에 반영하고 다시 게시하세요.
+
+```bash
+python scripts/sync_artifact_prompt.py
+```
