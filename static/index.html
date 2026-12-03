@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생각의 교차로</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: calm, contemplative, few words, lots of air.
+   IDEA: a wayfinding map — every connection is a road with its own line colour, the thought is the junction.
+   PICTURE: the junction itself: four coloured roads from the user's thought to four cards; later, the map of all junctions.
+   COLOUR and TYPE: white / night ground, black ink, four metro line colours (blue, green, red, amber) as the only colour; Gowun Batang for questions, IBM Plex Sans KR for everything else.
+   LAYOUT: one column for reading; 3×3 junction grid on wide screens, stacked rails on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#121418,#eef0f3);--mute:light-dark(#5b6170,#9aa2b1);--line:light-dark(#e3e5ea,#262b33);--soft:light-dark(#f4f5f7,#161b22);--card:light-dark(#ffffff,#131820);
+--c1:light-dark(#0a5cff,#4d8bff);--c2:light-dark(#00a05a,#2fc27e);--c3:light-dark(#e6261f,#ff5a50);--c4:#ffb400;--serif:"Gowun Batang",ui-serif,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px}
+.brand{font:700 19px var(--serif);background:none;border:0;padding:8px 0;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;border-radius:999px;padding:10px 16px;min-height:44px;color:var(--mute)}
+nav button.on{background:var(--soft);color:var(--ink);font-weight:500}
+section{display:none;padding:clamp(28px,5vw,64px) 0 72px}
+section.on{display:block}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.15;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px)}
+.lede{color:var(--mute);margin:0 0 28px;max-width:40em}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center}
+.ask{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ask input{flex:1 1 260px;font-size:20px;padding:16px 18px;border:2px solid var(--ink);border-radius:14px;background:var(--card);min-height:60px}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.btn{border:0;border-radius:14px;background:var(--ink);color:var(--bg);padding:14px 22px;min-height:52px;font-weight:500}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.junc svg{width:100%;height:auto;display:block}
+h3{font-size:15px;font-weight:500;color:var(--mute);margin:48px 0 12px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list li button{width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:baseline}
+.list .dot{width:10px;height:10px;border-radius:50%;align-self:center}
+.list b{font-weight:500}.list small{color:var(--mute);white-space:nowrap}
+.list .q{grid-column:2/4;color:var(--mute);font:15px/1.5 var(--serif)}
+.note{background:var(--soft);border-radius:14px;padding:16px 18px;margin-top:20px}
+.note p{margin:0 0 10px}
+/* crossroads */
+.origin{font:700 clamp(22px,3.4vw,30px)/1.3 var(--serif);margin:0 0 6px}
+.cross{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);grid-template-rows:auto 120px auto;gap:0 24px;margin-top:28px}
+.cross>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hub{grid-column:2;grid-row:2;align-self:center;justify-self:center;position:relative;z-index:1;background:var(--ink);color:var(--bg);border-radius:999px;padding:12px 18px;font:700 17px var(--serif);text-align:center;max-width:170px}
+.card{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--line);border-top:6px solid var(--k);border-radius:16px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.card:nth-of-type(1){grid-column:1;grid-row:1}.card:nth-of-type(2){grid-column:3;grid-row:1}.card:nth-of-type(3){grid-column:1;grid-row:3}.card:nth-of-type(4){grid-column:3;grid-row:3}
+.tag{font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:var(--mute)}
+.tag i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+.card h4{margin:0;font-size:20px;font-weight:700}
+.hook{font:700 18px/1.5 var(--serif);margin:0}
+.card p.l{margin:0;color:var(--mute);font-size:15px}
+.card .btn{margin-top:auto;align-self:flex-start;background:none;color:var(--ink);border:1.5px solid var(--k);padding:10px 16px;min-height:44px}
+.card .btn:hover{background:var(--k);color:#fff}
+.wait{display:flex;align-items:center;gap:14px;color:var(--mute);padding:40px 0}
+.wait i{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--c1);border-right-color:var(--c2);border-bottom-color:var(--c3);border-left-color:var(--c4);animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{border:1.5px solid var(--c3);border-radius:14px;padding:18px;margin-top:20px}
+.err p{margin:0 0 12px}
+/* explore */
+.read{max-width:720px}
+.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:700 clamp(26px,4.5vw,40px)/1.2 var(--serif);margin:10px 0 24px}
+.pair .x{color:var(--k);font-family:"IBM Plex Sans KR";font-weight:400}
+.road{border-left:6px solid var(--k);padding:2px 0 2px 22px}
+.expl{font-size:17px;margin:0 0 10px}
+.fact{font-size:14px;color:var(--mute);margin:0}
+.question{font:700 clamp(22px,3.4vw,28px)/1.45 var(--serif);margin:40px 0 18px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 18px;min-height:52px;display:flex;gap:12px;align-items:center}
+.opt::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.opt.on{border-color:var(--k)}.opt.on::before{border:6px solid var(--k)}
+textarea{width:100%;min-height:120px;font-size:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);resize:vertical;margin-top:14px;line-height:1.6}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px}
+/* trail */
+.trail{list-style:none;margin:28px 0 0;padding:0}
+.trail li{position:relative;padding:0 0 26px 34px}
+.trail li::before{content:"";position:absolute;left:7px;top:22px;bottom:-4px;width:4px;background:var(--k,var(--line));border-radius:2px}
+.trail li:last-child::before{display:none}
+.trail li::after{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--k,var(--ink))}
+.trail small{display:block;color:var(--mute);font-size:13px}
+.trail .v{font:700 19px/1.5 var(--serif)}
+.trail .p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.done{display:inline-flex;gap:8px;align-items:center;background:var(--soft);border-radius:999px;padding:8px 14px;font-size:14px}
+/* map */
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;margin-top:24px}
+.fig{position:relative;min-height:520px;border:1px solid var(--line);border-radius:18px;background:var(--soft);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 13px "IBM Plex Sans KR";fill:var(--ink);paint-order:stroke;stroke:var(--soft);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.fig g.n{cursor:pointer}
+.panel{border:1px solid var(--line);border-radius:18px;padding:20px;align-self:start}
+.panel h4{font:700 24px var(--serif);margin:0 0 4px}
+.panel .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:18px;height:4px;border-radius:2px;background:var(--k)}
+.mini{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.mini button{width:100%;text-align:start;background:var(--soft);border:0;border-left:4px solid var(--k);border-radius:10px;padding:10px 12px}
+.mini b{display:block;font-weight:500;font-size:14px}.mini span{font:14px/1.5 var(--serif);color:var(--mute)}
+.mine{font:15px/1.55 var(--serif);margin:6px 0 0}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.modal div{background:var(--bg);border-radius:16px;padding:22px;max-width:380px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding:18px 0 28px}
+@media(max-width:820px){.mapgrid{grid-template-columns:minmax(0,1fr)}.fig{min-height:420px}}
+@media(max-width:700px){
+ .hero{grid-template-columns:minmax(0,1fr)}.junc{order:-1;max-width:320px}
+ .cross{display:flex;flex-direction:column;gap:14px}.cross>svg{display:none}
+ .hub{align-self:flex-start;max-width:none}
+ .card{border-top-width:1.5px;border-left:6px solid var(--k)}
+}
+@media(prefers-reduced-motion:reduce){.wait i{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <button class="brand" id="brand" aria-label="처음으로"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 13 3 3" stroke="var(--c1)" stroke-width="4" stroke-linecap="round"/><path d="M13 13 23 3" stroke="var(--c2)" stroke-width="4" stroke-linecap="round"/><path d="M13 13 3 23" stroke="var(--c3)" stroke-width="4" stroke-linecap="round"/><path d="M13 13 23 23" stroke="var(--c4)" stroke-width="4" stroke-linecap="round"/><circle cx="13" cy="13" r="4.5" fill="var(--ink)"/></svg>생각의 교차로</button>
+ <nav><button data-go="home" class="on">새 생각</button><button data-go="map">사고지도</button></nav>
+</div></header>
+
+<main class="wrap">
+<section id="v-home" class="on">
+ <div class="hero">
+  <div>
+   <h1>하나의 생각에서<br>네 갈래 길로.</h1>
+   <p class="lede">정답을 주는 곳이 아니에요. 지금 떠오른 생각을 다른 분야의 개념과 이어 보고, 그 교차점에서 생각해볼 질문 하나를 만나세요.</p>
+   <form class="ask" id="askForm"><input id="askIn" maxlength="200" autocomplete="off" placeholder="지금 떠오르는 생각을 입력해보세요" aria-label="생각 입력"><button class="btn">연결 찾기</button></form>
+   <p class="hint">개념, 사람, 책, 문장, 고민 무엇이든 괜찮아요.</p>
+   <div class="chips" id="examples"></div>
+  </div>
+  <div class="junc" aria-hidden="true"><svg viewBox="0 0 400 320">
+   <path d="M200 160 C150 120 90 120 40 40" stroke="var(--c1)" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <path d="M200 160 C250 120 310 110 360 40" stroke="var(--c2)" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <path d="M200 160 C160 210 100 220 40 280" stroke="var(--c3)" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <path d="M200 160 C260 200 300 250 360 280" stroke="var(--c4)" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <g fill="var(--bg)" stroke="var(--ink)" stroke-width="5"><circle cx="40" cy="40" r="13"/><circle cx="360" cy="40" r="13"/><circle cx="40" cy="280" r="13"/><circle cx="360" cy="280" r="13"/></g>
+   <circle cx="200" cy="160" r="34" fill="var(--ink)"/><circle cx="200" cy="160" r="12" fill="var(--bg)"/>
+  </svg></div>
+ </div>
+ <div id="resume"></div>
+ <div id="recent"></div>
+</section>
+
+<section id="v-cross">
+ <p class="tag">출발한 생각</p>
+ <p class="origin" id="crossOrigin"></p>
+ <div id="crossBody"></div>
+</section>
+
+<section id="v-explore"><div class="read" id="exploreBody"></div></section>
+<section id="v-result"><div class="read" id="resultBody"></div></section>
+
+<section id="v-map">
+ <h2>나의 사고지도</h2>
+ <p class="lede" style="margin:0">탐색한 개념이 점으로, 연결이 길로 남아요. 점을 눌러 지난 생각을 보거나 그 자리에서 다시 출발하세요.</p>
+ <div class="legend" id="legend"></div>
+ <div id="mapBody"></div>
+</section>
+</main>
+<footer><div class="wrap" id="foot">기록을 불러오는 중…</div></footer>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div><p id="mText" style="margin:0 0 16px"></p><div class="row" style="margin:0;padding:0;background:none"><button class="btn" id="mYes">삭제</button><button class="btn ghost" id="mNo">취소</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T={direct:{n:'직접 연결',k:'--c1'},cross_domain:{n:'다른 분야',k:'--c2'},contrast:{n:'대비·긴장',k:'--c3'},unexpected:{n:'예상 밖',k:'--c4'}};
+const ORDER=['direct','cross_domain','contrast','unexpected'];
+const kv=t=>`var(${(T[t]||T.direct).k})`;
+const TAIL=['어느 쪽도 아닌 것 같다.','아직 잘 모르겠다.'];
+const EXAMPLES=['욕망','쇼펜하우어','왜 나는 새로운 일을 시작하기 어려울까?','원하는 것을 모두 얻는 것이 행복은 아니다.'];
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const fmt=ms=>{const d=new Date(ms);return `${d.getMonth()+1}월 ${d.getDate()}일`};
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
+
+let trails=[],cur=LS.get('cx-draft-api'),sel=null,pending=null,pos={};
+
+/* ---------- 서버 API ---------- */
+async function api(path,opt={}){
+ let r,j=null;
+ try{r=await fetch(path,{headers:{'content-type':'application/json'},...opt})}catch(e){throw{code:'connection',message:'서버에 연결하지 못했어요.'}}
+ try{j=await r.json()}catch(e){}
+ if(!r.ok)throw{code:(j&&j.error)||'api_error',message:(j&&j.message)||'요청을 처리하지 못했어요. 다시 시도해 주세요.'};
+ return j;
+}
+const post=(path,body)=>api(path,{method:'POST',body:JSON.stringify(body||{})});
+const store={remove:id=>api('/api/trails/'+encodeURIComponent(id),{method:'DELETE'})};
+async function initStore(){
+ try{trails=await api('/api/trails')}catch(e){trails=[];$('#foot').textContent='기록을 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.';renderHome();return}
+ $('#foot').textContent='기록은 이 서버의 SQLite 파일에 저장돼요.';
+ renderHome();if($('#v-map').classList.contains('on'))renderMap();
+}
+
+/* ---------- 화면 전환 ---------- */
+function show(v){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v||(b.dataset.go==='home'&&v!=='map')));
+ window.scrollTo(0,0);if(v==='map')renderMap();if(v==='home')renderHome()}
+const saveDraft=()=>cur?LS.set('cx-draft-api',cur):LS.del('cx-draft-api');
+
+/* ---------- 홈 ---------- */
+$('#examples').innerHTML=EXAMPLES.map(e=>`<button type="button" class="chip">${esc(e)}</button>`).join('');
+$('#examples').onclick=e=>{const b=e.target.closest('.chip');if(b){$('#askIn').value=b.textContent;$('#askIn').focus()}};
+$('#askForm').onsubmit=e=>{e.preventDefault();const v=norm($('#askIn').value);if(v)startCross(v)};
+function renderHome(){
+ const d=cur&&cur.sid&&cur.connections;
+ $('#resume').innerHTML=d?`<div class="note"><p>저장하지 않은 탐색이 있어요: <b>${esc(cur.input)}</b>${cur.chosen!=null&&cur.connections[cur.chosen]?` × ${esc(cur.connections[cur.chosen].concept)}`:''}</p><button class="btn ghost" data-resume>이어서 탐색하기</button> <button class="link" data-drop>버리기</button></div>`:'';
+ $('#recent').innerHTML=trails.length?`<h3>최근 생각</h3><ul class="list">${trails.slice(0,6).map(t=>`<li><button data-trail="${esc(t.id)}"><span class="dot" style="background:${kv(t.chosen.type)}"></span><b>${esc(t.anchor)} × ${esc(t.chosen.concept)}</b><small>${fmt(t.created_at)}</small><span class="q">${esc(t.question)}</span></button></li>`).join('')}</ul>`:'';
+}
+$('#resume').onclick=e=>{if(e.target.closest('[data-resume]')){cur.chosen!=null?(show('explore'),cur.explore?renderExplore():pickConn(cur.chosen)):(show('cross'),renderCross())}
+ if(e.target.closest('[data-drop]')){cur=null;saveDraft();renderHome()}};
+$('#recent').onclick=e=>{const b=e.target.closest('[data-trail]');if(b)viewTrail(b.dataset.trail)};
+
+/* ---------- 교차로 ---------- */
+async function startCross(input){
+ cur={input,sid:null,connections:null,chosen:null};saveDraft();
+ $('#crossOrigin').textContent=input;show('cross');
+ waitCross('네 갈래 길을 찾는 중이에요…');
+ try{const r=await post('/api/sessions',{text:input});if(!cur||cur.input!==input)return;
+  Object.assign(cur,{sid:r.session_id,input_type:r.input_type,anchor:r.anchor,connections:r.connections});saveDraft();renderCross()}
+ catch(e){if(cur&&cur.input===input)crossError(e,()=>startCross(input))}
+}
+async function moreConns(){
+ const sid=cur.sid,input=cur.input;waitCross('겹치지 않는 새 길을 찾는 중이에요…');
+ try{const r=await post(`/api/sessions/${encodeURIComponent(sid)}/more`);if(!cur||cur.sid!==sid)return;
+  Object.assign(cur,{anchor:r.anchor,connections:r.connections,chosen:null,explore:null});saveDraft();renderCross()}
+ catch(e){if(cur&&cur.sid===sid)crossError(e,moreConns,true)}
+}
+const waitCross=t=>{$('#crossBody').innerHTML=`<div class="wait"><i></i>${esc(t)}</div>`};
+function crossError(err,retry,back){
+ $('#crossBody').innerHTML=`<div class="err"><p>${esc(err&&err.message||'연결을 만드는 중에 문제가 생겼어요.')} 입력은 그대로 남아 있어요.</p><button class="btn" data-retry>다시 시도</button>${back?' <button class="link" data-show>이전 연결 보기</button>':''}</div>`;
+ $('#crossBody').querySelector('[data-retry]').onclick=retry;
+ const b=$('#crossBody').querySelector('[data-show]');if(b)b.onclick=renderCross;
+}
+function renderCross(){
+ $('#crossOrigin').textContent=cur.input;
+ const cs=cur.connections;
+ $('#crossBody').innerHTML=`<div class="cross" id="crossGrid"><svg id="roads" aria-hidden="true"></svg><div class="hub">${esc(cur.anchor)}</div>${cs.map((c,i)=>`<article class="card" style="--k:${kv(c.type)}"><span class="tag"><i></i>${esc((T[c.type]||T.direct).n)} · ${esc(c.relation||'')}</span><h4>${esc(cur.anchor)} × ${esc(c.concept)}</h4><p class="hook">${esc(c.hook)}</p><p class="l">${esc(c.line||'')}</p><button class="btn" data-pick="${i}">이 연결 탐색하기</button></article>`).join('')}</div>
+ <div class="row"><button class="btn ghost" data-again>다른 연결 보기</button><button class="link" data-new>새 생각 입력</button></div>`;
+ drawRoads();
+}
+function drawRoads(){
+ const g=$('#crossGrid'),s=$('#roads');if(!g||!s||!g.clientWidth)return;
+ const W=g.clientWidth,H=g.clientHeight,h=g.querySelector('.hub').getBoundingClientRect(),o=g.getBoundingClientRect();
+ const cx=h.left-o.left+h.width/2,cy=h.top-o.top+h.height/2;
+ s.innerHTML=[...g.querySelectorAll('.card')].map(c=>{const r=c.getBoundingClientRect();const x=r.left-o.left+r.width/2,y=r.top-o.top+r.height/2;return `<path d="M${cx} ${cy} C${cx} ${(cy+y)/2} ${x} ${(cy+y)/2} ${x} ${y}" stroke="${c.style.getPropertyValue('--k')}" stroke-width="10" fill="none" stroke-linecap="round"/>`}).join('')+`<rect width="${W}" height="${H}" fill="none"/>`;
+}
+const roRoads=new ResizeObserver(drawRoads);roRoads.observe($('#v-cross'));
+$('#crossBody').onclick=e=>{
+ const p=e.target.closest('[data-pick]');if(p)return pickConn(+p.dataset.pick);
+ if(e.target.closest('[data-again]'))return moreConns();
+ if(e.target.closest('[data-new]')){show('home');$('#askIn').focus()}
+};
+
+/* ---------- 탐색 ---------- */
+async function pickConn(i){
+ cur.chosen=i;cur.explore=null;cur.answer=null;cur.free='';saveDraft();show('explore');
+ const k=cur.connections[i],sid=cur.sid;
+ $('#exploreBody').style.setProperty('--k',kv(k.type));
+ $('#exploreBody').innerHTML=`${pairHTML(k)}<div class="wait"><i></i>이 길을 따라가 보는 중이에요…</div>`;
+ try{const r=await post(`/api/sessions/${encodeURIComponent(sid)}/choose`,{index:i});if(!cur||cur.sid!==sid||cur.chosen!==i)return;
+  cur.explore={explanation:r.explanation,fact_note:r.fact_note,question:r.question,options:r.options,related:r.related};saveDraft();renderExplore()}
+ catch(e){if(cur&&cur.sid===sid&&cur.chosen===i)$('#exploreBody').innerHTML=`${pairHTML(k)}<div class="err"><p>${esc(e.message)}</p><button class="btn" data-retry>다시 시도</button> <button class="link" data-back>다른 연결 고르기</button></div>`}
+}
+const pairHTML=k=>`<button class="link" data-back>← 네 갈래 길로 돌아가기</button><p class="tag"><i></i>${esc((T[k.type]||T.direct).n)} · ${esc(k.relation||'')}</p><div class="pair"><span>${esc(cur.anchor)}</span><span class="x">×</span><span>${esc(k.concept)}</span></div>`;
+function renderExplore(){
+ const k=cur.connections[cur.chosen],x=cur.explore;
+ $('#exploreBody').style.setProperty('--k',kv(k.type));
+ $('#exploreBody').innerHTML=`${pairHTML(k)}<div class="road"><p class="expl">${esc(x.explanation)}</p>${x.fact_note?`<p class="fact">${esc(x.fact_note)}</p>`:''}</div>
+ <p class="question">${esc(x.question)}</p>
+ <div class="opts" role="radiogroup" aria-label="나의 선택">${x.options.map((o,i)=>`<button class="opt${cur.answer===o?' on':''}" role="radio" aria-checked="${cur.answer===o}" data-opt="${i}">${esc(o)}</button>`).join('')}</div>
+ <div id="freeBox">${cur.free||cur.freeOpen?`<textarea id="free" placeholder="떠오른 생각을 한두 줄로 남겨도 충분해요.">${esc(cur.free)}</textarea>`:`<button class="link" data-free>+ 내 생각 더하기</button>`}</div>
+ <div class="row"><button class="btn" id="saveBtn" ${cur.answer||norm(cur.free)?'':'disabled'}>이 흐름 저장하기</button></div><p id="saveMsg" class="hint"></p>`;
+}
+$('#exploreBody').onclick=e=>{
+ if(e.target.closest('[data-back]')){show('cross');return renderCross()}
+ if(e.target.closest('[data-retry]'))return pickConn(cur.chosen);
+ const o=e.target.closest('[data-opt]');if(o){cur.answer=cur.explore.options[+o.dataset.opt];saveDraft();keepFree();return renderExplore()}
+ if(e.target.closest('[data-free]')){cur.freeOpen=true;renderExplore();$('#free').focus();return}
+ if(e.target.closest('#saveBtn'))saveTrail();
+};
+const keepFree=()=>{const f=$('#free');if(f)cur.free=f.value};
+$('#exploreBody').oninput=e=>{if(e.target.id==='free'){cur.free=e.target.value;$('#saveBtn').disabled=!(cur.answer||norm(cur.free));clearTimeout(pending);pending=setTimeout(saveDraft,400)}};
+
+async function saveTrail(){
+ keepFree();const b=$('#saveBtn');b.disabled=true;b.textContent='저장하는 중…';
+ try{const t=await post(`/api/sessions/${encodeURIComponent(cur.sid)}/save`,{answer:cur.answer||'',free:norm(cur.free)});
+  trails.unshift(t);cur=null;saveDraft();renderResult(t,true);show('result')}
+ catch(e){b.disabled=false;b.textContent='다시 저장하기';$('#saveMsg').textContent=`${e.message} 쓴 내용은 이 화면과 이 브라우저에 남아 있어요.`}
+}
+
+/* ---------- Thought Trail ---------- */
+function viewTrail(id){const t=trails.find(x=>x.id===id);if(t){renderResult(t,false);show('result')}}
+function renderResult(t,fresh){
+ const k=kv(t.chosen.type);
+ $('#resultBody').innerHTML=`${fresh?'<p class="done">저장했어요 · 사고지도에 길이 하나 생겼어요</p>':`<p class="tag">${fmt(t.created_at)}의 생각</p>`}
+ <h2 style="margin-top:16px">${esc(t.anchor)} × ${esc(t.chosen.concept)}</h2>
+ <ol class="trail">
+  <li style="--k:${k}"><small>원래 생각</small><span class="v">${esc(t.input)}</span></li>
+  <li style="--k:${k}"><small>선택한 연결 · ${esc((T[t.chosen.type]||T.direct).n)}</small><span class="v">${esc(t.chosen.concept)}</span><p class="p">${esc(t.chosen.hook)}</p></li>
+  <li style="--k:${k}"><small>질문</small><span class="v">${esc(t.question)}</span><p class="p">${esc(t.explanation)}</p></li>
+  ${t.answer?`<li style="--k:${k}"><small>나의 선택</small><span class="v">${esc(t.answer)}</span></li>`:''}
+  ${t.free?`<li style="--k:${k}"><small>나의 생각</small><span class="v">${esc(t.free)}</span></li>`:''}
+ </ol>
+ <div class="row"><button class="btn" data-exp="${esc(t.chosen.concept)}">'${esc(t.chosen.concept)}'에서 다시 확장하기</button><button class="btn ghost" data-go="map">사고지도 보기</button>${fresh?'':`<button class="link" data-del="${esc(t.id)}">이 기록 삭제</button>`}</div>`;
+}
+$('#resultBody').onclick=e=>{
+ const x=e.target.closest('[data-exp]');if(x)return expandFrom(x.dataset.exp);
+ const d=e.target.closest('[data-del]');if(d)return confirmDel(d.dataset.del);
+};
+function expandFrom(name){$('#askIn').value=name;startCross(name)}
+function confirmDel(id){$('#mText').textContent='이 생각의 기록을 지울까요? 되돌릴 수 없어요.';$('#modal').classList.add('on');$('#mNo').focus();
+ $('#mYes').onclick=async()=>{$('#modal').classList.remove('on');try{await store.remove(id);trails=trails.filter(t=>t.id!==id);sel=null;show('map')}catch(e){$('#resultBody').insertAdjacentHTML('beforeend','<p class="hint">삭제하지 못했어요. 다시 시도해 주세요.</p>')}}}
+$('#mNo').onclick=()=>$('#modal').classList.remove('on');
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+
+/* ---------- 사고지도 ---------- */
+$('#legend').innerHTML=ORDER.map(t=>`<span style="--k:${kv(t)}"><i></i>${T[t].n}</span>`).join('');
+function graph(){
+ const N=new Map(),E=new Map();
+ const node=n=>{if(!N.has(n))N.set(n,{id:n,trails:[]});return N.get(n)};
+ for(const t of trails){const a=node(t.anchor),b=node(t.chosen.concept);a.trails.push(t);b.trails.push(t);
+  const key=[a.id,b.id].sort().join('\u0000');if(!E.has(key))E.set(key,{a:a.id,b:b.id,type:t.chosen.type,n:0});E.get(key).n++}
+ return{nodes:[...N.values()],edges:[...E.values()]};
+}
+function layout(nodes,edges){
+ const known=nodes.every(n=>pos[n.id]);if(known)return;
+ const P={};nodes.forEach((n,i)=>{P[n.id]=pos[n.id]?{...pos[n.id]}:{x:.5+Math.cos(i*2.4)*.05*Math.sqrt(i+1),y:.5+Math.sin(i*2.4)*.05*Math.sqrt(i+1)}});
+ const k=.75/Math.sqrt(Math.max(nodes.length,2));
+ for(let it=0;it<400;it++){const temp=.04*(1-it/400)+.002,F={};nodes.forEach(n=>F[n.id]={x:0,y:0});
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const p=P[nodes[i].id],q=P[nodes[j].id];let dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||.001;const f=k*k/d;F[nodes[i].id].x+=dx/d*f;F[nodes[i].id].y+=dy/d*f;F[nodes[j].id].x-=dx/d*f;F[nodes[j].id].y-=dy/d*f}
+  for(const e of edges){const p=P[e.a],q=P[e.b];let dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||.001;const f=d*d/k;F[e.a].x-=dx/d*f;F[e.a].y-=dy/d*f;F[e.b].x+=dx/d*f;F[e.b].y+=dy/d*f}
+  nodes.forEach(n=>{const f=F[n.id],p=P[n.id];f.x+=(.5-p.x)*.3;f.y+=(.5-p.y)*.3;const m=Math.hypot(f.x,f.y)||1;p.x+=f.x/m*Math.min(m,temp);p.y+=f.y/m*Math.min(m,temp)})}
+ const xs=nodes.map(n=>P[n.id].x),ys=nodes.map(n=>P[n.id].y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ nodes.forEach(n=>{const p=P[n.id];pos[n.id]={x:x1>x0?(p.x-x0)/(x1-x0):.5,y:y1>y0?(p.y-y0)/(y1-y0):.5}});
+}
+function renderMap(){
+ if(!trails.length){$('#mapBody').innerHTML=`<div class="note" style="margin-top:24px"><p>아직 지도에 길이 없어요. 첫 생각을 입력하고 하나의 연결을 끝까지 따라가 저장하면 여기에 나타나요.</p><button class="btn" data-go="home">첫 생각 입력하기</button></div>`;return}
+ const g=graph();layout(g.nodes,g.edges);
+ if(sel&&!g.nodes.some(n=>n.id===sel))sel=null;
+ if(!sel)sel=g.nodes.slice().sort((a,b)=>b.trails.length-a.trails.length)[0].id;
+ $('#mapBody').innerHTML=`<div class="mapgrid"><div class="fig" id="fig"><svg id="mapSvg" role="img" aria-label="사고지도"></svg></div><aside class="panel" id="panel"></aside></div>`;
+ const s=$('#mapSvg');
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const m=W<520?50:80,X=p=>m+p.x*(W-2*m),Y=p=>44+p.y*(H-88);
+  s.innerHTML=g.edges.map(e=>`<line x1="${X(pos[e.a])}" y1="${Y(pos[e.a])}" x2="${X(pos[e.b])}" y2="${Y(pos[e.b])}" stroke="${kv(e.type)}" stroke-width="${4+2*Math.min(e.n,4)}" stroke-linecap="round" opacity="${sel&&(e.a===sel||e.b===sel)?1:.45}"/>`).join('')+
+  g.nodes.map(n=>{const r=8+3*Math.min(n.trails.length,6),on=n.id===sel,x=X(pos[n.id]),y=Y(pos[n.id]);return `<g class="n" data-n="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(n.id)}"><circle cx="${x}" cy="${y}" r="${r+12}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${on?'var(--ink)':'var(--bg)'}" stroke="var(--ink)" stroke-width="4"/><text x="${x}" y="${y+r+18}" text-anchor="middle" style="font-weight:${on?700:500}">${esc(n.id.length>12&&W<520?n.id.slice(0,11)+'…':n.id)}</text></g>`}).join('')};
+ draw();if(window.roMap)roMap.disconnect();window.roMap=new ResizeObserver(draw);roMap.observe(s);
+ s.onclick=e=>{const n=e.target.closest('[data-n]');if(n){sel=n.dataset.n;draw();renderPanel(g)}};
+ s.onkeydown=e=>{const n=e.target.closest('[data-n]');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=n.dataset.n;draw();renderPanel(g);s.querySelector(`[data-n="${CSS.escape(sel)}"]`)?.focus()}};
+ renderPanel(g);
+}
+function renderPanel(g){
+ const n=g.nodes.find(x=>x.id===sel);if(!n)return;
+ const ts=[...new Set(n.trails)].sort((a,b)=>b.created_at-a.created_at),mine=ts.filter(t=>t.free);
+ $('#panel').innerHTML=`<h4>${esc(n.id)}</h4><p class="sub">내가 탐색한 기록 ${ts.length}개</p>
+ <button class="btn" style="width:100%" data-exp="${esc(n.id)}">여기서 다시 생각 확장하기</button>
+ ${mine.length?`<p class="tag" style="margin-top:18px">나의 생각</p>${mine.slice(0,2).map(t=>`<p class="mine">“${esc(t.free)}”</p>`).join('')}`:''}
+ <ul class="mini">${ts.map(t=>`<li><button style="--k:${kv(t.chosen.type)}" data-trail="${esc(t.id)}"><b>${esc(t.anchor)} × ${esc(t.chosen.concept)} · ${fmt(t.created_at)}</b><span>${esc(t.question)}</span></button></li>`).join('')}</ul>`;
+}
+$('#mapBody').onclick=e=>{const x=e.target.closest('[data-exp]');if(x)return expandFrom(x.dataset.exp);const t=e.target.closest('[data-trail]');if(t)viewTrail(t.dataset.trail)};
+
+/* ---------- 공통 ---------- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+$('#brand').onclick=()=>show('home');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+renderHome();initStore();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+"""SQLite 저장소.
+
+PRD 24장 구조를 따르되, 화면에 필요한 Thought Trail 전체는 trails.data(JSON)에 함께 둔다.
+Concept과 Connection은 따로 저장해 사고지도와 이후 개인화(PRD 27장 확장성)에 쓴다.
+세션 테이블은 에이전트 대화 기록(messages)을 append-only로 보관한다.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import time
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  input TEXT NOT NULL,
+  messages TEXT NOT NULL DEFAULT '[]',
+  state TEXT NOT NULL DEFAULT '{}',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS concepts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,
+  description TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS connections (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  source_concept_id INTEGER NOT NULL REFERENCES concepts(id),
+  target_concept_id INTEGER NOT NULL REFERENCES concepts(id),
+  connection_type TEXT NOT NULL,
+  relation TEXT NOT NULL DEFAULT '',
+  summary TEXT NOT NULL DEFAULT '',
+  UNIQUE(source_concept_id, target_concept_id)
+);
+CREATE TABLE IF NOT EXISTS trails (
+  id TEXT PRIMARY KEY,
+  session_id TEXT,
+  original_input TEXT NOT NULL,
+  anchor TEXT NOT NULL,
+  concept TEXT NOT NULL,
+  connection_id INTEGER REFERENCES connections(id),
+  question TEXT NOT NULL,
+  selected_answer TEXT NOT NULL DEFAULT '',
+  free_text TEXT NOT NULL DEFAULT '',
+  data TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS trails_anchor ON trails(anchor);
+CREATE INDEX IF NOT EXISTS trails_concept ON trails(concept);
+"""
+
+
+def now_ms() -> int:
+    return int(time.time() * 1000)
+
+
+class Store:
+    def __init__(self, path: str | Path = "crossroads.db"):
+        self.path = str(path)
+        with self._conn() as c:
+            c.executescript(SCHEMA)
+
+    @contextmanager
+    def _conn(self):
+        conn = sqlite3.connect(self.path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        try:
+            yield conn
+            conn.commit()
+        finally:
+            conn.close()
+
+    # ---------- sessions ----------
+    def create_session(self, text: str) -> str:
+        sid = "s_" + uuid.uuid4().hex[:12]
+        t = now_ms()
+        with self._conn() as c:
+            c.execute("INSERT INTO sessions(id,input,created_at,updated_at) VALUES(?,?,?,?)", (sid, text, t, t))
+        return sid
+
+    def load_session(self, sid: str) -> dict | None:
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM sessions WHERE id=?", (sid,)).fetchone()
+        if not r:
+            return None
+        return {"id": r["id"], "input": r["input"], "messages": json.loads(r["messages"]), "state": json.loads(r["state"])}
+
+    def save_session(self, sid: str, messages: list, state: dict) -> None:
+        with self._conn() as c:
+            c.execute(
+                "UPDATE sessions SET messages=?, state=?, updated_at=? WHERE id=?",
+                (json.dumps(messages, ensure_ascii=False), json.dumps(state, ensure_ascii=False), now_ms(), sid),
+            )
+
+    # ---------- trails ----------
+    def _concept_id(self, c: sqlite3.Connection, name: str) -> int:
+        c.execute("INSERT OR IGNORE INTO concepts(name) VALUES(?)", (name,))
+        return c.execute("SELECT id FROM concepts WHERE name=?", (name,)).fetchone()["id"]
+
+    def save_trail(self, trail: dict) -> dict:
+        with self._conn() as c:
+            a = self._concept_id(c, trail["anchor"])
+            b = self._concept_id(c, trail["chosen"]["concept"])
+            c.execute(
+                """INSERT INTO connections(source_concept_id,target_concept_id,connection_type,relation,summary)
+                   VALUES(?,?,?,?,?)
+                   ON CONFLICT(source_concept_id,target_concept_id)
+                   DO UPDATE SET connection_type=excluded.connection_type, relation=excluded.relation, summary=excluded.summary""",
+                (a, b, trail["chosen"]["type"], trail["chosen"].get("relation", ""), trail["chosen"]["hook"]),
+            )
+            conn_id = c.execute(
+                "SELECT id FROM connections WHERE source_concept_id=? AND target_concept_id=?", (a, b)
+            ).fetchone()["id"]
+            c.execute(
+                """INSERT INTO trails(id,session_id,original_input,anchor,concept,connection_id,question,
+                   selected_answer,free_text,data,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                (trail["id"], trail.get("session_id"), trail["input"], trail["anchor"], trail["chosen"]["concept"],
+                 conn_id, trail["question"], trail["answer"], trail["free"],
+                 json.dumps(trail, ensure_ascii=False), trail["created_at"]),
+            )
+        return trail
+
+    def list_trails(self, limit: int = 500) -> list[dict]:
+        with self._conn() as c:
+            rows = c.execute("SELECT data FROM trails ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+        return [json.loads(r["data"]) for r in rows]
+
+    def get_trail(self, tid: str) -> dict | None:
+        with self._conn() as c:
+            r = c.execute("SELECT data FROM trails WHERE id=?", (tid,)).fetchone()
+        return json.loads(r["data"]) if r else None
+
+    def delete_trail(self, tid: str) -> bool:
+        with self._conn() as c:
+            n = c.execute("DELETE FROM trails WHERE id=?", (tid,)).rowcount
+            # 어떤 Trail도 쓰지 않는 연결은 지도에서 지운다
+            c.execute("DELETE FROM connections WHERE id NOT IN (SELECT connection_id FROM trails WHERE connection_id IS NOT NULL)")
+        return n > 0
+
+    def lookup(self, concept: str, limit: int = 12) -> dict:
+        """개념 하나와 이어진 지난 탐색 기록 (에이전트의 lookup_thought_map 도구용)."""
+        concept = " ".join(concept.split())
+        with self._conn() as c:
+            rows = c.execute(
+                """SELECT anchor, concept, question, selected_answer, free_text, data, created_at FROM trails
+                   WHERE anchor=? OR concept=? ORDER BY created_at DESC LIMIT ?""",
+                (concept, concept, limit),
+            ).fetchall()
+        past = []
+        for r in rows:
+            d = json.loads(r["data"])
+            past.append({
+                "connected_to": r["concept"] if r["anchor"] == concept else r["anchor"],
+                "type": d["chosen"]["type"],
+                "question": r["question"],
+                "my_choice": r["selected_answer"],
+                "my_thought": r["free_text"],
+            })
+        return {"concept": concept, "explored_count": len(past), "past": past}
+
+    def thought_map(self) -> dict:
+        """사고지도: 개념 노드와 연결 엣지. 노드 크기는 그 개념이 나온 Trail 수."""
+        with self._conn() as c:
+            edges = c.execute(
+                """SELECT s.name AS a, t.name AS b, k.connection_type AS type, k.relation,
+                          COUNT(tr.id) AS n
+                   FROM connections k
+                   JOIN concepts s ON s.id=k.source_concept_id
+                   JOIN concepts t ON t.id=k.target_concept_id
+                   JOIN trails tr ON tr.connection_id=k.id
+                   GROUP BY k.id""",
+            ).fetchall()
+            counts = c.execute(
+                """SELECT name, COUNT(*) AS n FROM (
+                     SELECT anchor AS name FROM trails UNION ALL SELECT concept AS name FROM trails
+                   ) GROUP BY name""",
+            ).fetchall()
+        return {
+            "nodes": [{"id": r["name"], "trail_count": r["n"]} for r in counts],
+            "edges": [dict(r) for r in edges],
+        }
