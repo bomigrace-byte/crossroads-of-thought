@@ -44,7 +44,7 @@ Q1~Q3(연결이 흥미로운가, 고르고 싶은가, 질문이 생각을 끌어
 ## 2. 해야 할 일
 
 ### A. 코드 보존 — 가장 먼저
-- [ ] GitHub 저장소에 올리기 (지금 작업 환경은 사라지면 파일도 사라진다)
+- [x] GitHub 저장소에 올리기: https://github.com/bomigrace-byte/crossroads-of-thought (비공개)
 
 ### B. 실제 Claude API로 검증
 - [ ] 실제 API로 첫 실행: 요청 형식, strict 도구 스키마, fallback 설정이 받아들여지는지
@@ -80,7 +80,7 @@ Q1~Q3(연결이 흥미로운가, 고르고 싶은가, 질문이 생각을 끌어
 
 | # | 질문 | 결정 | 날짜 |
 |---|---|---|---|
-| 1 | 코드를 올릴 GitHub 저장소 | | |
+| 1 | 코드를 올릴 GitHub 저장소 | bomigrace-byte/crossroads-of-thought (비공개, main 브랜치) | 2026-12-03 |
 | 2 | 앞으로 주력으로 쓸 버전: 아티팩트 / Python 서버 / 둘 다 | | |
 | 3 | 실제 API 테스트를 어디서 할지 (내 컴퓨터 / 이 작업 환경에 API 키 등록) | | |
 | 4 | effort: medium(빠름) / high(품질 우선) | | |
