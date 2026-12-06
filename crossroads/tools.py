@@ -7,6 +7,8 @@ strict 모드로 스키마를 지키게 하고, 개수·길이처럼 스키마�
 
 from __future__ import annotations
 
+import re
+
 CONNECTION_TYPES = ["direct", "cross_domain", "contrast", "unexpected"]
 RELATIONS = [
     "공통점", "대비", "원인과 결과", "구조적 유사성",
@@ -121,14 +123,21 @@ def validate_connections(data: dict, already_shown: set[str]) -> dict:
     return {"input_type": data.get("input_type", ""), "anchor": anchor, "connections": out}
 
 
+def _sentences(text: str) -> int:
+    return len([x for x in re.split(r"(?<=[.?!])\s+", text.strip()) if x])
+
+
 def validate_exploration(data: dict) -> dict:
     options = [o for o in (data.get("options") or []) if isinstance(o, str) and o.strip()]
     if len(options) != 2:
         raise ToolInputError("options는 서로 다른 입장 2개여야 해요.")
+    explanation = _text(data.get("explanation"), "explanation", 900)
+    if _sentences(explanation) > 6:
+        raise ToolInputError(f"explanation이 {_sentences(explanation)}문장이에요. 6문장 이하로 줄여 주세요.")
     return {
-        "explanation": _text(data.get("explanation"), "explanation", 900),
+        "explanation": explanation,
         "fact_note": " ".join((data.get("fact_note") or "").split()),
-        "question": _text(data.get("question"), "question", 160),
+        "question": _text(data.get("question"), "question", 80),
         "options": [_text(o, "option", 60) for o in options] + ANSWER_TAIL,
         "related": [r.strip() for r in (data.get("related") or []) if isinstance(r, str) and r.strip()][:3],
     }

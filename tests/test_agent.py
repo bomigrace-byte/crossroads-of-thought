@@ -152,3 +152,14 @@ def test_api_round_trip(store, monkeypatch):
     assert c.delete(f"/api/trails/{t['id']}").json() == {"ok": True}
     assert c.get("/api/map").json() == {"nodes": [], "edges": []}
     assert c.get("/api/trails/nope").status_code == 404
+
+
+def test_long_explanation_is_returned_to_agent(store):
+    long = dict(EXPLORE, explanation=" ".join(f"문장 {i}입니다." for i in range(7)))
+    fake = FakeClient([msg(present()), msg(tool("present_exploration", long, "t3")),
+                       msg(tool("present_exploration", EXPLORE, "t4"))])
+    agent = CrossroadsAgent(store, fake)
+    sid = agent.start("욕망")["session_id"]
+    agent.choose(sid, 0)
+    err = fake.calls[2][-1]["content"][0]
+    assert err["is_error"] and "7문장" in err["content"]
