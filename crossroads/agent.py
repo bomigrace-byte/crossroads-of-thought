@@ -62,7 +62,7 @@ class CrossroadsAgent:
             raise AgentError("생각을 한 단어라도 입력해 주세요.", "empty_input")
         sid = self.store.create_session(text)
         session = self.store.load_session(sid)
-        result = self._turn(session, prompts.new_thought_message(text), "present_connections")
+        result = self._turn(session, prompts.new_thought_message(text, self.recent_concepts()), "present_connections")
         return {"session_id": sid, "input": text, **result}
 
     def more(self, sid: str) -> dict:
@@ -111,6 +111,15 @@ class CrossroadsAgent:
             "related": x["related"],
         }
         return self.store.save_trail(trail)
+
+    def recent_concepts(self, trails: int = 20, limit: int = 30) -> list[str]:
+        """최근 Thought Trail에서 제안된 연결 개념. 같은 개념이 여러 입력에서 되풀이되지 않게 프롬프트에 넣는다."""
+        seen: list[str] = []
+        for t in self.store.list_trails(trails):
+            for c in t.get("connections", []):
+                if c["concept"] not in seen:
+                    seen.append(c["concept"])
+        return seen[:limit]
 
     # ---------- 내부 ----------
     def _session(self, sid: str) -> dict:

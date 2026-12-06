@@ -163,3 +163,15 @@ def test_long_explanation_is_returned_to_agent(store):
     agent.choose(sid, 0)
     err = fake.calls[2][-1]["content"][0]
     assert err["is_error"] and "7문장" in err["content"]
+
+
+def test_recent_concepts_are_sent_with_new_thought(store):
+    fake = FakeClient([msg(present()), msg(tool("present_exploration", EXPLORE, "t3")), msg(present(
+        [dict(c, concept=c["concept"] + "2") for c in CONNS], "t4"))])
+    agent = CrossroadsAgent(store, fake)
+    sid = agent.start("욕망")["session_id"]
+    agent.choose(sid, 0)
+    agent.save(sid, EXPLORE["options"][0])
+    agent.start("분노")
+    first = fake.calls[2][-1]["content"][-1]["text"]
+    assert first.startswith("[새 생각]\n분노") and "소비, 도파민, 미니멀리즘, 장바구니" in first
