@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생각의 교차로</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: quiet, reflective, confident — a maker explaining why a small idea matters.
+   IDEA: a road atlas. The page is one journey: a thought enters a junction, four roads leave it, and each section is a stop on the line.
+   PICTURE: the junction itself, built from a real session (욕망 → 결핍 / 도파민 보상 / 필요와 욕구 / 알고리즘 추천), large in the first screen.
+   COLOUR and TYPE: white / night ground, near-black ink, the product's four road colours (teal, violet, coral, mustard) and nothing else; Gowun Batang for titles and questions, IBM Plex Sans KR for text.
+   LAYOUT: wide hero junction, then a single reading column with a thin vertical road running through the stops; full-width bands for the loop and the data. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#15171c,#eef0f3);--mute:light-dark(#5d6270,#9aa2b1);--line:light-dark(#e4e6ea,#262b33);--soft:light-dark(#f5f6f7,#151a21);--card:light-dark(#ffffff,#131820);
+--c1:light-dark(#14877f,#4fc7bd);--c2:light-dark(#7559c2,#a790ee);--c3:light-dark(#e2635b,#ff8b80);--c4:light-dark(#d29b1c,#f0c050);--serif:"Gowun Batang",ui-serif,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+.read{max-width:720px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,7vw,64px)}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:20px}
+h3{font-size:21px;line-height:1.35;margin-bottom:6px}
+p{margin:0 0 16px}
+.mute{color:var(--mute)}
+small{font-size:14px}
+/* top */
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);z-index:5}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
+.brand{font:700 18px var(--serif);display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--mute);font-size:15px;padding:10px 12px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a:hover{color:var(--ink);background:var(--soft)}
+@media(max-width:860px){nav{display:none}}
+/* hero */
+.hero{padding-block:clamp(40px,7vw,88px) clamp(36px,5vw,64px)}
+.hero .lede{font-size:clamp(18px,2.2vw,21px);color:var(--mute);max-width:34em;margin:18px 0 26px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;font-weight:500;text-decoration:none;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.junction{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(70px,10vw,120px) clamp(90px,16vw,220px);margin-top:clamp(36px,5vw,60px);padding:4px 0}
+.junction>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:var(--ink);color:var(--bg);font:700 clamp(18px,2.4vw,24px) var(--serif);padding:14px 24px;border-radius:999px;box-shadow:0 0 0 10px var(--bg)}
+.road{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 20px;border-top:6px solid var(--k)}
+.road .t{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.road .t i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+.road b{display:block;font-size:19px;margin-bottom:4px}
+.road q{font:17px/1.55 var(--serif);quotes:none}
+.cap{margin-top:16px;font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:640px){
+ .junction{display:flex;flex-direction:column;gap:12px}.junction>svg{display:none}
+ .hub{position:static;transform:none;align-self:flex-start;box-shadow:none;margin-bottom:4px}
+ .road{border-top-width:1.5px;border-left:6px solid var(--k)}
+}
+/* stops along one road */
+.journey{position:relative;padding-block:clamp(40px,6vw,80px)}
+.stop{position:relative;padding-left:clamp(36px,6vw,64px);margin-bottom:clamp(56px,8vw,96px)}
+.stop:last-child{margin-bottom:0}
+.stop::before{content:"";position:absolute;left:9px;top:12px;bottom:calc(-1*clamp(56px,8vw,96px));width:4px;border-radius:2px;background:var(--k,var(--line))}
+.stop:last-child::before{display:none}
+.stop::after{content:"";position:absolute;left:0;top:6px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--k,var(--ink))}
+.kicker{font-size:14px;color:var(--mute);margin:0 0 8px}
+.pull{font:700 clamp(22px,3vw,28px)/1.45 var(--serif);margin:28px 0;text-wrap:balance}
+.beliefs{display:grid;gap:26px;margin-top:8px}
+.belief{border-left:3px solid var(--k);padding:2px 0 2px 20px}
+.belief p{margin:0}
+/* loop band */
+.band{background:var(--soft);padding:clamp(44px,6vw,80px) 0}
+.loop{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s}
+.loop li{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--line);position:relative}
+.loop li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--k);color:#fff;font-weight:700;font-size:14px;margin-bottom:10px}
+.loop b{display:block;margin-bottom:2px}
+.loop span{font-size:15px;color:var(--mute);line-height:1.55;display:block}
+@media(max-width:900px){.loop{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:520px){.loop{grid-template-columns:minmax(0,1fr)}}
+.sample{margin-top:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.sheet h3{font-size:24px}
+.sheet .q{font:700 21px/1.5 var(--serif);margin:14px 0}
+.opt{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:15px}
+.opt::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+@media(max-width:760px){.sample{grid-template-columns:minmax(0,1fr)}}
+/* data */
+.meters{display:grid;gap:14px;margin:24px 0 10px}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;align-items:center;gap:12px;font-size:15px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--k);border-radius:7px}
+.meter span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timeline{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+.timeline li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.timeline code{font-size:14px;color:var(--mute)}
+@media(max-width:560px){.timeline li{grid-template-columns:minmax(0,1fr);gap:2px}}
+/* build */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:24px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols .sheet h3{font-size:20px}
+.cols ul{margin:10px 0 0;padding-left:1.1em}
+.cols li{margin-bottom:6px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools code{background:var(--soft);border-radius:8px;padding:4px 10px}
+.next{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.next li{display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px}
+.next b{font-family:var(--serif)}
+footer{border-top:1px solid var(--line);padding:40px 0 56px}
+footer .end{font:700 clamp(22px,3vw,30px)/1.4 var(--serif);margin-bottom:20px;text-wrap:balance}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="#top"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 13 3 3" stroke="var(--c1)" stroke-width="4" stroke-linecap="round"/><path d="M13 13 23 3" stroke="var(--c2)" stroke-width="4" stroke-linecap="round"/><path d="M13 13 3 23" stroke="var(--c3)" stroke-width="4" stroke-linecap="round"/><path d="M13 13 23 23" stroke="var(--c4)" stroke-width="4" stroke-linecap="round"/><circle cx="13" cy="13" r="4.5" fill="var(--ink)"/></svg>생각의 교차로</a>
+ <nav aria-label="목차"><a href="#story">이야기</a><a href="#beliefs">생각의 확장</a><a href="#experience">경험</a><a href="#process">다듬은 과정</a><a href="#build">구조</a><a href="#next">다음 길</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero wrap">
+ <p class="kicker">Crossroads of Thought · AI 사고 확장 서비스</p>
+ <h1>하나의 생각에서<br>네 갈래 길로.</h1>
+ <p class="lede">생각의 교차로는 답을 주는 서비스가 아닙니다. 지금 떠오른 생각 하나를 서로 다른 분야의 개념과 이어 보고, 그 교차점에서 스스로 생각해볼 질문 하나를 건넵니다. 남는 것은 AI의 설명이 아니라, 당신이 새로 갖게 된 생각입니다.</p>
+ <div class="actions">
+  <a class="btn" href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">직접 걸어보기</a>
+  <a class="btn ghost" href="https://github.com/bomigrace-byte/crossroads-of-thought">GitHub</a>
+ </div>
+
+ <div class="junction" role="img" aria-label="욕망이라는 생각에서 네 개념으로 이어지는 교차로">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M50 50 C50 30 30 25 18 18" stroke="var(--c1)" stroke-width="12" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+   <path d="M50 50 C50 30 70 25 82 18" stroke="var(--c2)" stroke-width="12" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+   <path d="M50 50 C50 70 30 75 18 82" stroke="var(--c3)" stroke-width="12" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+   <path d="M50 50 C50 70 70 75 82 82" stroke="var(--c4)" stroke-width="12" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="hub">욕망</div>
+  <div class="road" style="--k:var(--c1)"><span class="t"><i></i>직접 연결</span><b>결핍</b><q>채워지면 욕망은 정말 사라질까?</q></div>
+  <div class="road" style="--k:var(--c2)"><span class="t"><i></i>다른 분야</span><b>도파민 보상</b><q>원하는 순간이 얻은 순간보다 더 짜릿한 이유는?</q></div>
+  <div class="road" style="--k:var(--c3)"><span class="t"><i></i>대비·긴장</span><b>필요와 욕구</b><q>꼭 필요해서 사는 걸까, 갖고 싶어서 사는 걸까?</q></div>
+  <div class="road" style="--k:var(--c4)"><span class="t"><i></i>예상 밖</span><b>알고리즘 추천</b><q>내가 원하는 것은 정말 내가 고른 걸까?</q></div>
+ </div>
+ <p class="cap">실제 탐색 기록에서 가져온 교차로입니다. '욕망'이라는 한 단어에서 네 갈래 길이 났습니다.</p>
+</section>
+
+<div class="journey wrap">
+ <section class="stop read" id="story" style="--k:var(--c1)">
+  <p class="kicker">이야기</p>
+  <h2>정보는 넘치는데, 생각은 자라지 않는다</h2>
+  <p>검색엔진, SNS, AI 덕분에 우리는 어느 때보다 빠르게 답을 얻습니다. 질문하면 정답이, 궁금하면 요약이, 머뭇거리면 추천이 돌아옵니다.</p>
+  <p>그런데 그 속도만큼 생각이 깊어지고 있을까요. 대부분의 서비스는 정답, 검색, 추천, 요약, 생산성에 맞춰져 있습니다. 하나의 생각을 다른 분야로 넓혀 보는 일, 관련 없어 보이던 두 개념 사이의 관계를 발견하는 일, 익숙한 생각을 낯선 각도에서 다시 보는 일은 그 사이에서 자리를 잃었습니다.</p>
+  <p>그래서 많이 읽고 많이 보지만, 그것이 자기 생각으로 자라지 못하고 소비에서 끝납니다. 생각의 교차로는 이 지점에서 출발했습니다.</p>
+  <p class="pull">“그 둘을 이렇게 연결할 수도 있구나.”<br>“이 질문은 한 번 생각해볼 만한데?”</p>
+  <p>이 서비스가 만들고 싶은 경험은 이 두 문장이 전부입니다.</p>
+ </section>
+
+ <section class="stop read" id="beliefs" style="--k:var(--c2)">
+  <p class="kicker">생각의 확장에 대하여</p>
+  <h2>생각은 교차로에서 자란다</h2>
+  <p>이 프로젝트는 생각이 어떻게 넓어지는지에 대한 몇 가지 믿음 위에 서 있습니다.</p>
+  <div class="beliefs">
+   <div class="belief" style="--k:var(--c1)"><h3>새로운 생각은 대개 새로운 정보가 아니라 새로운 연결이다</h3><p>욕망을 더 많이 안다고 욕망이 다르게 보이지는 않습니다. 욕망 옆에 '알고리즘 추천'을 세워 두는 순간, 이미 알던 것이 낯설어집니다. 생각이 넓어지는 순간은 두 길이 만나는 자리에 있습니다.</p></div>
+   <div class="belief" style="--k:var(--c2)"><h3>AI는 결론을 내리는 대신 길을 내야 한다</h3><p>AI가 정답을 말하면 생각은 거기서 멈춥니다. 생각의 교차로의 AI는 답변을 만들지 않고 사고 경로를 만듭니다. 설명보다 연결을, 결론보다 질문을 먼저 내놓고, 사용자의 생각을 무조건 긍정하지도 않습니다.</p></div>
+   <div class="belief" style="--k:var(--c3)"><h3>좋은 질문은 정답보다 오래 남는다</h3><p>"삶의 의미는 무엇일까?"는 너무 커서 아무 데도 닿지 않습니다. "욕망을 줄이는 것과 목표를 포기하는 것은 어떻게 다를까?"는 오늘의 내 선택으로 돌아옵니다. 좋은 질문은 두 개념의 긴장을 드러내고, 내 경험에 닿고, 정답이 하나가 아닙니다.</p></div>
+   <div class="belief" style="--k:var(--c4)"><h3>깊게 생각할 수 있지만, 길게 써야 하는 것은 아니다</h3><p>생각을 기록하는 도구는 흔히 긴 글쓰기를 요구합니다. 여기서는 선택지 하나를 고르는 것으로 충분하고, 더 하고 싶을 때만 한 줄을 남깁니다. 깊이는 허락하되, 글쓰기를 입장료로 받지 않습니다.</p></div>
+   <div class="belief" style="--k:var(--ink)"><h3>최종 결과물은 AI의 답이 아니라 사용자의 새 생각이다</h3><p>탐색은 Thought Trail로 남고, 쌓인 길은 사고지도가 됩니다. 시간이 지나면 예전의 생각과 오늘의 생각이 다시 만나는 개인의 사고 지형이 됩니다.</p></div>
+  </div>
+ </section>
+</div>
+
+<section class="band" id="experience">
+ <div class="wrap">
+  <p class="kicker">경험</p>
+  <h2>한 번의 탐색은 다섯 걸음이다</h2>
+  <p class="read mute">입력 유형을 고르게 하지 않습니다. 개념, 인물, 책, 문장, 고민 무엇이든 하나의 입력창에 넣으면, 분류와 연결은 AI가 맡습니다.</p>
+  <ol class="loop">
+   <li style="--k:var(--c1)"><b>생각 입력</b><span>"욕망", "쇼펜하우어", "왜 나는 시작이 어려울까?"</span></li>
+   <li style="--k:var(--c2)"><b>네 갈래 길</b><span>직접 · 다른 분야 · 대비 · 예상 밖, 성격이 다른 연결 4개</span></li>
+   <li style="--k:var(--c3)"><b>한 길 걷기</b><span>3~6문장의 짧은 설명과, 사실과 해석의 경계</span></li>
+   <li style="--k:var(--c4)"><b>질문 하나</b><span>선택형으로 답하고, 원할 때만 한 줄 더하기</span></li>
+   <li style="--k:var(--c1)"><b>지도에 남기기</b><span>Thought Trail로 저장하고, 사고지도의 점에서 다시 출발</span></li>
+  </ol>
+  <div class="sample">
+   <div class="sheet" style="border-top:6px solid var(--c1)">
+    <p class="kicker">욕망 × 결핍 · 직접 연결</p>
+    <h3>채워지면 욕망은 정말 사라질까?</h3>
+    <p class="mute" style="margin-top:10px">욕망을 결핍에서 생겨난 것으로 보면, 없는 것이 채워질 때 욕망도 가라앉아야 합니다. 그런데 우리는 원하던 것을 얻고도 곧 다른 것을 원하곤 합니다. 욕망은 결핍을 메우는 도구가 아니라, 결핍을 계속 새로 만들어내는 구조일지도 모릅니다.</p>
+    <p class="q">원하던 것을 얻고도 허전했던 때, 무엇이 아직 비어 있었을까?</p>
+    <div class="opt">처음부터 다른 것이 비어 있었다</div>
+    <div class="opt">얻는 순간 새 결핍이 생겨났다</div>
+    <div class="opt">어느 쪽도 아닌 것 같다.</div>
+    <div class="opt">아직 잘 모르겠다.</div>
+   </div>
+   <div>
+    <h3>왜 연결이 네 개인가</h3>
+    <p class="mute">선택지가 너무 많으면 고르지 않게 됩니다. 네 개는 서로 다른 성격을 하나씩 담기에 충분하고, 한눈에 비교하기에 적당합니다.</p>
+    <h3 style="margin-top:22px">왜 질문이 하나인가</h3>
+    <p class="mute">질문이 여러 개면 퀴즈가 됩니다. 하나여야 그 질문 앞에 머물게 됩니다.</p>
+    <h3 style="margin-top:22px">왜 단순 연상은 연결이 아닌가</h3>
+    <p class="mute">행복 → 웃음, 책 → 독서는 아무것도 새로 보여주지 않습니다. 모든 연결에는 공통점, 대비, 구조적 유사성, 가치 충돌 같은 설명 가능한 근거가 있어야 합니다.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div class="journey wrap">
+ <section class="stop read" id="process" style="--k:var(--c3)">
+  <p class="kicker">다듬은 과정</p>
+  <h2>'안정적인 연결'은 뻔했다</h2>
+  <p>연결의 품질은 이 서비스의 전부입니다. 그래서 감으로 다듬지 않고, 직접 써보며 카드마다 "생각 못 한 연결 / 뻔하다 / 억지스럽다"를 남기고, 그 기록을 읽어 프롬프트를 고쳤습니다. 모든 평가에는 어떤 프롬프트로 나온 결과인지 버전이 붙어 있어 수정 전후를 비교할 수 있습니다.</p>
+  <p>처음 설계는 PRD대로 <b>안정적인 연결 60 : 예상 밖 연결 40</b>이었습니다. 직접 써보니 결과는 반대였습니다.</p>
+  <div class="meters" aria-label="연결 유형별 '생각 못 한 연결' 비율">
+   <div class="meter" style="--k:var(--c1)"><span>직접 연결</span><span class="bar"><i style="width:50%"></i></span><span>3/6</span></div>
+   <div class="meter" style="--k:var(--c2)"><span>다른 분야</span><span class="bar"><i style="width:50%"></i></span><span>3/6</span></div>
+   <div class="meter" style="--k:var(--c3)"><span>대비·긴장</span><span class="bar"><i style="width:33.3%"></i></span><span>2/6</span></div>
+   <div class="meter" style="--k:var(--c4)"><span>예상 밖</span><span class="bar"><i style="width:83.3%"></i></span><span>5/6</span></div>
+  </div>
+  <p><small class="mute">사용자 평가 연결 24건 기준 (3회, 2026년 12월). '억지스럽다'는 0건.</small></p>
+  <p>뻔하다는 평가를 받은 연결은 거의 모두 그 주제를 들으면 누구나 먼저 떠올리는 개념이었습니다. 쾌락 적응, 한계효용, 확증 편향, 반향실. 틀린 연결이 아니라, 너무 맞는 연결이었습니다. 반면 '내비 맹신', '새 앱 설정', '경보 시스템'처럼 일상의 장면에서 같은 구조를 찾은 연결은 꾸준히 생각 못 한 연결로 남았습니다.</p>
+  <p class="pull">사람을 멈춰 세우는 것은 정확한 연결이 아니라, 정확하면서도 예상하지 못한 연결이었다.</p>
+  <ol class="timeline">
+   <li><code>863fe37b</code><div><b>교과서적인 반대편을 피하다</b><br><span class="mute">대비 연결이 늘 스토아와 무욕으로 흘렀다. 질문은 선택지를 그대로 묻는 양자택일이 되기도 했다.</span></div></li>
+   <li><code>bcbda17c</code><div><b>예시를 베끼지 않게 하다</b><br><span class="mute">프롬프트 속 좋은 예시가 결과에 거의 그대로 두 번 나왔다. 예시는 형식만 보여주도록 바꾸고, 최근에 쓴 개념은 반복하지 않게 했다.</span></div></li>
+   <li><code>16cce929</code><div><b>비율을 2 : 2로 바꾸다</b><br><span class="mute">평가를 근거로 PRD의 60 : 40을 고쳤다. 다른 분야 연결은 입력과 거리가 먼 분야의 같은 구조로 옮겼다.</span></div></li>
+   <li><code>1be12d1e</code><div><b>누구나 떠올릴 개념을 먼저 지우다</b><br><span class="mute">연결을 고르기 전에 대표 개념을 떠올리고 빼는 단계를 넣었다. 문장 입력은 전제와 반례로 넓히고, 이름만 다른 같은 비유도 반복하지 않게 했다.</span></div></li>
+  </ol>
+  <p style="margin-top:22px"><small class="mute">마지막 버전은 Claude의 자체 평가(생성과 채점을 같은 모델이 해 후하게 나올 수 있음)까지만 거쳤고, 다음 사용자 평가로 확인할 예정입니다.</small></p>
+ </section>
+
+ <section class="stop read" id="build" style="--k:var(--c4)">
+  <p class="kicker">구조</p>
+  <h2>검증은 가볍게, 운영은 단단하게</h2>
+  <p>같은 연결 원칙을 두 그릇에 담았습니다. 원칙 텍스트는 한 곳(<code>crossroads/prompts.py</code>의 <code>PRINCIPLES</code>)에만 있고, 스크립트 하나로 두 버전에 똑같이 반영됩니다.</p>
+  <div class="cols">
+   <div class="sheet" style="border-top:6px solid var(--c2)"><h3>검증용 · claude.ai 아티팩트</h3><p class="mute" style="margin:0">보는 사람의 claude.ai 계정으로 Claude를 불러, API 비용 없이 품질을 검증합니다.</p><ul><li>단일 HTML 페이지</li><li>카드·질문 평가 버튼과 프롬프트 버전 기록</li><li>각자의 기록은 본인 계정에만 저장</li></ul></div>
+   <div class="sheet" style="border-top:6px solid var(--c1)"><h3>운영용 · Python 에이전트</h3><p class="mute" style="margin:0">Claude API의 도구 사용으로 Core Loop를 돌리는 서버입니다.</p><ul><li>FastAPI + SQLite, 웹 UI</li><li>Concept과 Connection을 나눠 저장해 사고지도와 개인화에 대비</li><li>저장은 AI를 거치지 않는 코드 경로라 응답을 잃지 않음</li></ul></div>
+  </div>
+  <h3 style="margin-top:28px">에이전트의 도구</h3>
+  <div class="tools"><code>lookup_thought_map</code><code>present_connections</code><code>present_exploration</code></div>
+  <p class="mute" style="margin-top:12px">에이전트는 필요할 때 스스로 사고지도를 조회해 이미 걸었던 길을 피하고, 연결과 질문은 엄격한 스키마의 도구로만 화면에 내보냅니다. 개수, 순서, 중복, 길이를 코드가 한 번 더 확인하고, 틀리면 에이전트에게 돌려보내 스스로 고치게 합니다. 사용자는 깨진 응답을 보지 않습니다.</p>
+ </section>
+
+ <section class="stop read" id="next" style="--k:var(--ink)">
+  <p class="kicker">다음 길</p>
+  <h2>생각이 쌓이면, 생각끼리 만난다</h2>
+  <ul class="next">
+   <li><b>Phase 2</b><span>개인 사고 네트워크. "예전에 '욕망'과 '미니멀리즘'을 탐색했어요. 이번 '성공'과 이어볼까요?"</span></li>
+   <li><b>Phase 3</b><span>생각 다시 만나기. 오래전에 남긴 생각을 다시 꺼내 보여줍니다.</span></li>
+   <li><b>Phase 4</b><span>생각 사이의 교차로. 석 달 전의 '욕망'과 한 달 전의 '완벽주의' 사이에서 '충족되지 않는 기준'이라는 공통점을 찾아줍니다.</span></li>
+   <li><b>Phase 5</b><span>지식 기반 확장. 필요가 확인되면 신뢰할 수 있는 외부 자료를 연결합니다.</span></li>
+  </ul>
+ </section>
+</div>
+</main>
+
+<footer><div class="wrap">
+ <p class="end">좋은 답보다 좋은 연결을.<br>좋은 연결보다, 당신이 새로 갖게 될 생각 하나를.</p>
+ <div class="actions">
+  <a class="btn" href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">직접 걸어보기</a>
+  <a class="btn ghost" href="https://github.com/bomigrace-byte/crossroads-of-thought">GitHub 저장소</a>
+ </div>
+ <p class="mute" style="margin-top:22px"><small>생각의 교차로 · Crossroads of Thought · Claude와 함께 설계하고 만들었습니다.</small></p>
+</div></footer>
+</body>
+</html>
