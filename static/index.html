@@ -10,16 +10,16 @@
 /* VOICE: calm, contemplative, few words, lots of air.
    IDEA: a wayfinding map — every connection is a road with its own line colour, the thought is the junction.
    PICTURE: the junction itself: four coloured roads from the user's thought to four cards; later, the map of all junctions.
-   COLOUR and TYPE: white / night ground, black ink, four metro line colours (blue, green, red, amber) as the only colour; Gowun Batang for questions, IBM Plex Sans KR for everything else.
+   COLOUR and TYPE: white / night ground, black ink, four road colours (teal, violet, coral, mustard) as the only colour; Gowun Batang for questions, IBM Plex Sans KR for everything else.
    LAYOUT: one column for reading; 3×3 junction grid on wide screens, stacked rails on phones. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#121418,#eef0f3);--mute:light-dark(#5b6170,#9aa2b1);--line:light-dark(#e3e5ea,#262b33);--soft:light-dark(#f4f5f7,#161b22);--card:light-dark(#ffffff,#131820);
---c1:light-dark(#0a5cff,#4d8bff);--c2:light-dark(#00a05a,#2fc27e);--c3:light-dark(#e6261f,#ff5a50);--c4:#ffb400;--serif:"Gowun Batang",ui-serif,serif}
+--c1:light-dark(#14877f,#4fc7bd);--c2:light-dark(#7559c2,#a790ee);--c3:light-dark(#e2635b,#ff8b80);--c4:light-dark(#d29b1c,#f0c050);--serif:"Gowun Batang",ui-serif,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
 header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px}
@@ -64,7 +64,7 @@ h3{font-size:15px;font-weight:500;color:var(--mute);margin:48px 0 12px}
 .hook{font:700 18px/1.5 var(--serif);margin:0}
 .card p.l{margin:0;color:var(--mute);font-size:15px}
 .card .btn{margin-top:auto;align-self:flex-start;background:none;color:var(--ink);border:1.5px solid var(--k);padding:10px 16px;min-height:44px}
-.card .btn:hover{background:var(--k);color:#fff}
+.card .btn:hover{background:color-mix(in srgb,var(--k) 14%,transparent)}
 .wait{display:flex;align-items:center;gap:14px;color:var(--mute);padding:40px 0}
 .wait i{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--c1);border-right-color:var(--c2);border-bottom-color:var(--c3);border-left-color:var(--c4);animation:spin 1.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}

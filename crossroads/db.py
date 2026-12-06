@@ -98,6 +98,17 @@ class Store:
                 (json.dumps(messages, ensure_ascii=False), json.dumps(state, ensure_ascii=False), now_ms(), sid),
             )
 
+    def recent_shown(self, sessions: int = 20) -> list[str]:
+        """최근 세션들에서 제안한 연결 개념 (저장하지 않은 탐색 포함), 최근 것부터."""
+        with self._conn() as c:
+            rows = c.execute("SELECT state FROM sessions ORDER BY updated_at DESC LIMIT ?", (sessions,)).fetchall()
+        out: list[str] = []
+        for r in rows:
+            for name in reversed(json.loads(r["state"]).get("shown", [])):
+                if name not in out:
+                    out.append(name)
+        return out
+
     # ---------- trails ----------
     def _concept_id(self, c: sqlite3.Connection, name: str) -> int:
         c.execute("INSERT OR IGNORE INTO concepts(name) VALUES(?)", (name,))

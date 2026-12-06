@@ -112,14 +112,9 @@ class CrossroadsAgent:
         }
         return self.store.save_trail(trail)
 
-    def recent_concepts(self, trails: int = 20, limit: int = 30) -> list[str]:
-        """최근 Thought Trail에서 제안된 연결 개념. 같은 개념이 여러 입력에서 되풀이되지 않게 프롬프트에 넣는다."""
-        seen: list[str] = []
-        for t in self.store.list_trails(trails):
-            for c in t.get("connections", []):
-                if c["concept"] not in seen:
-                    seen.append(c["concept"])
-        return seen[:limit]
+    def recent_concepts(self, limit: int = 30) -> list[str]:
+        """최근 탐색에서 제안한 연결 개념(저장 여부와 상관없이). 같은 개념이 여러 입력에서 되풀이되지 않게 프롬프트에 넣는다."""
+        return self.store.recent_shown()[:limit]
 
     # ---------- 내부 ----------
     def _session(self, sid: str) -> dict:
