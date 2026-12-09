@@ -142,6 +142,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
    <p class="lede">정답을 주는 곳이 아니에요. 지금 떠오른 생각을 다른 분야의 개념과 이어 보고, 그 교차점에서 생각해볼 질문 하나를 만나세요.</p>
    <form class="ask" id="askForm"><input id="askIn" maxlength="200" autocomplete="off" placeholder="지금 떠오르는 생각을 입력해보세요" aria-label="생각 입력"><button class="btn">연결 찾기</button></form>
    <p class="hint">개념, 사람, 책, 문장, 고민 무엇이든 괜찮아요.</p>
+   <p class="hint" id="notice"></p>
    <div class="chips" id="examples"></div>
   </div>
   <div class="junc" aria-hidden="true"><svg viewBox="0 0 400 320">
@@ -214,8 +215,10 @@ async function rate(kind,i,verdict){
 }
 const store={remove:id=>api('/api/trails/'+encodeURIComponent(id),{method:'DELETE'})};
 async function initStore(){
+ // 입력이 어느 AI로 가는지 알린다 (Gemini 무료 등급은 입력이 Google 서비스 개선에 쓰일 수 있다)
+ api('/api/info').then(i=>{$('#notice').textContent=i.notice||''}).catch(()=>{});
  try{trails=await api('/api/trails')}catch(e){trails=[];$('#foot').textContent='기록을 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.';renderHome();return}
- $('#foot').textContent='기록은 이 서버의 SQLite 파일에 저장돼요.';
+ $('#foot').textContent='기록은 이 브라우저 전용 익명 공간에 저장되어 다른 사람은 볼 수 없어요. 테스트 서버라 기록이 지워질 수 있어요.';
  renderHome();if($('#v-map').classList.contains('on'))renderMap();
 }
 

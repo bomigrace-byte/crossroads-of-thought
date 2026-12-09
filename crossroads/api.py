@@ -156,6 +156,19 @@ def thought_map(uid: str = Depends(user_id)):
     return store.thought_map(uid)
 
 
+@app.get("/api/info")
+def info():
+    """화면에 보여줄 안내: 입력이 어느 AI로 가는지."""
+    provider = (os.environ.get("CROSSROADS_PROVIDER") or
+                ("gemini" if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") else "anthropic")).lower()
+    if provider == "gemini":
+        notice = ("입력한 생각은 Google Gemini로 보내져요. 무료 등급이라 Google 서비스 개선에 쓰일 수 있으니, "
+                  "이름·연락처 같은 민감한 개인정보는 적지 말아 주세요.")
+    else:
+        notice = "입력한 생각은 Anthropic Claude로 보내져요. 이름·연락처 같은 민감한 개인정보는 적지 말아 주세요."
+    return {"provider": provider, "notice": notice}
+
+
 @app.get("/healthz")
 def healthz():
     return {"ok": True}

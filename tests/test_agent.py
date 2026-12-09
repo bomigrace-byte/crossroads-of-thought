@@ -240,3 +240,11 @@ def test_users_are_separated(store, monkeypatch):
     bob.post("/api/sessions", json={"text": "분노"})
     assert "제안한 연결 개념" not in fake.calls[-1][-1]["content"][-1]["text"]
     assert [x["id"] for x in alice.get("/api/trails").json()] == [t["id"]]
+
+
+def test_info_notice(monkeypatch):
+    c = TestClient(api_mod.app)
+    monkeypatch.setenv("CROSSROADS_PROVIDER", "gemini")
+    assert "Google" in c.get("/api/info").json()["notice"]
+    monkeypatch.setenv("CROSSROADS_PROVIDER", "anthropic")
+    assert "Claude" in c.get("/api/info").json()["notice"]
