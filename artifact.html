@@ -246,7 +246,7 @@ async function ask(prompt){
  const s=await(sampleP||=use('sample'));
  if(!s)throw{code:'no_ai'};
  let v=null;
- if(typeof s.json==='function'){try{v=await s.json(prompt,{modelTier:'default'})}catch(e){if(e&&/not_granted|rate_limited/.test(e.code))throw e}}
+ if(typeof s.json==='function'){try{v=await s.json(prompt,{modelTier:'default'})}catch(e){if(e&&/not_granted|rate_limited|sampling_disabled|session_expired|capability/.test(e.code))throw e}}
  if(!v||typeof v!=='object'){const r=await s(prompt,{modelTier:'default'});const m=String(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw{code:'bad_json'};v=JSON.parse(m[0])}
  return v;
 }
@@ -314,7 +314,7 @@ async function startCross(input,ctx){
  $('#crossOrigin').textContent=input;show('cross');
  $('#crossBody').innerHTML=`<div class="wait"><i></i>네 갈래 길을 찾는 중이에요…</div>`;
  let v=null,err=null;
- for(let i=0;i<2&&!v;i++){try{const r=await ask(crossPrompt(input,ctx));if(okCross(r))v=r}catch(e){err=e;if(e&&/no_ai|not_granted|rate_limited/.test(e.code))break}}
+ for(let i=0;i<2&&!v;i++){try{const r=await ask(crossPrompt(input,ctx));if(okCross(r))v=r}catch(e){err=e;if(e&&/no_ai|not_granted|rate_limited|sampling_disabled|session_expired|capability/.test(e.code))break}}
  if(cur.input!==input)return;
  if(!v)return crossError(err,input);
  v.connections.sort((a,b)=>ORDER.indexOf(a.type)-ORDER.indexOf(b.type));
@@ -327,8 +327,12 @@ function crossError(err,input){
  const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps|everytimeApp/i.test(navigator.userAgent);
  const help=code==='not_granted'?'<p>Claude 사용을 허용하지 않아서 연결을 만들 수 없었어요. <b>다시 시도</b>를 누르고, 허용할지 물으면 허용해 주세요.</p>'
   :code==='no_ai'?`<p>이 화면에서는 Claude를 부를 수 없어요. 아래를 확인해 주세요.</p><ol style="margin:0 0 12px;padding-left:1.2em">${inApp?'<li><b>앱 안의 브라우저로 열었어요.</b> 공유·메뉴 버튼에서 <b>Safari(또는 Chrome)로 열기</b>를 눌러 주세요.</li>':''}<li><b>claude.ai에 로그인</b>되어 있는지 확인해 주세요. 무료 계정도 쓸 수 있어요.</li><li>그래도 안 되면 <b>Claude 앱</b>이나 <b>컴퓨터 브라우저</b>에서 열어 주세요.</li></ol>`
-  :`<p>${esc(code==='rate_limited'?'잠깐 요청이 많았어요. 조금 뒤에 다시 시도해 주세요.':'연결을 만드는 중에 문제가 생겼어요. 입력은 그대로 남아 있어요.')}</p>`;
- $('#crossBody').innerHTML=`<div class="err">${help}<button class="btn" data-retry>다시 시도</button> <button class="btn ghost" data-demo>예시 '욕망'으로 둘러보기</button></div>`;
+  :code==='sampling_disabled'?'<p>이 계정에서는 Claude 기능을 쓸 수 없어요. 다른 claude.ai 계정으로 로그인해 보거나, 조직 계정이라면 관리자 설정을 확인해 주세요.</p>'
+  :code==='session_expired'?'<p>claude.ai 로그인이 만료됐어요. 다시 로그인한 뒤 <b>다시 시도</b>를 눌러 주세요.</p>'
+  :`<p>${esc(code==='rate_limited'?'잠깐 요청이 많았어요(또는 Claude 사용 한도에 닿았어요). 조금 뒤에 다시 시도해 주세요.':'연결을 만드는 중에 문제가 생겼어요. 입력은 그대로 남아 있어요.')}</p>`;
+ // 원인을 찾을 수 있게 진단 정보를 작게 보여준다 (지인 테스트용)
+ const diag=`<p class="hint" style="margin:0 0 12px">진단: ${esc(code||'unknown')} · ${window.top!==window?'프레임 안':'단독 화면'} · ${inApp?'앱 내부 브라우저':'일반 브라우저'}</p>`;
+ $('#crossBody').innerHTML=`<div class="err">${help}${diag}<button class="btn" data-retry>다시 시도</button> <button class="btn ghost" data-demo>예시 '욕망'으로 둘러보기</button></div>`;
  $('#crossBody').querySelector('[data-retry]').onclick=()=>startCross(input,cur&&cur.ctx);
  $('#crossBody').querySelector('[data-demo]').onclick=()=>{cur={input:'욕망',demo:true,input_type:DEMO.input_type,anchor:DEMO.anchor,connections:DEMO.connections,chosen:null};$('#crossOrigin').textContent='욕망';saveDraft();renderCross()};
 }
