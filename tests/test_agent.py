@@ -175,3 +175,27 @@ def test_recent_concepts_are_sent_with_new_thought(store):
     first = fake.calls[2][-1]["content"][-1]["text"]
     assert first.startswith("[새 생각]\n분노")
     assert set(first.split("제안한 연결 개념: ")[1].split(", ")) == {"소비", "도파민", "미니멀리즘", "장바구니"}
+
+
+def test_feedback_round_trip(store, monkeypatch):
+    fake = FakeClient([msg(present()), msg(tool("present_exploration", EXPLORE, "t3"))])
+    monkeypatch.setattr(api_mod, "store", store)
+    monkeypatch.setattr(api_mod, "_agent", CrossroadsAgent(store, fake))
+    c = TestClient(api_mod.app)
+    sid = c.post("/api/sessions", json={"text": "욕망"}).json()["session_id"]
+    assert c.put(f"/api/sessions/{sid}/feedback", json={"kind": "connection", "index": 3, "verdict": "new"}).status_code == 200
+    assert c.put(f"/api/sessions/{sid}/feedback", json={"kind": "connection", "index": 0, "verdict": "flat"}).status_code == 200
+    assert c.put(f"/api/sessions/{sid}/feedback", json={"kind": "connection", "index": 0, "verdict": "nope"}).status_code == 400
+    assert c.put(f"/api/sessions/{sid}/feedback", json={"kind": "question", "verdict": "think"}).status_code == 409  # 아직 질문 없음
+    c.post(f"/api/sessions/{sid}/choose", json={"index": 2})
+    assert c.put(f"/api/sessions/{sid}/feedback", json={"kind": "question", "verdict": "think"}).json()["verdict"] == "think"
+    c.put(f"/api/sessions/{sid}/feedback", json={"kind": "connection", "index": 0, "verdict": None})  # 취소
+    rows = c.get("/api/feedback").json()
+    assert sorted((r["kind"], r["concept"], r["verdict"]) for r in rows) == [
+        ("connection", "장바구니", "new"), ("question", "미니멀리즘", "think")]
+    from crossroads.prompts import PROMPT_VERSION
+    assert all(r["prompt_version"] == PROMPT_VERSION and r["provider"] == "anthropic" for r in rows)
+    assert rows[1]["question"] == EXPLORE["question"]
+    summary = c.get("/api/feedback/summary").json()
+    assert {(s["kind"], s["type"]): s["counts"] for s in summary} == {
+        ("connection", "unexpected"): {"new": 1}, ("question", "contrast"): {"think": 1}}

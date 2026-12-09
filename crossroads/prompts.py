@@ -4,6 +4,8 @@ PRD v1.0의 8~12장(연결·의외성·카드·탐색·질문), 18~20장(AI 역�
 에이전트가 따를 지시로 옮겼다. 이 문자열은 요청마다 바뀌지 않으므로 프롬프트 캐시가 유지된다.
 """
 
+import hashlib
+
 _AGENT_INTRO = """\
 당신은 '생각의 교차로'의 안내자입니다. 사용자가 입력한 생각 하나에서 서로 다른 분야의 개념으로 이어지는 길을 보여주고, 그 교차점에서 사용자가 스스로 생각해볼 질문을 건넵니다. 당신이 만드는 것은 답변이 아니라 사고 경로입니다. 최종 결과물은 당신의 설명이 아니라 사용자가 새로 갖게 된 생각입니다.
 
@@ -58,6 +60,9 @@ options에는 질문에 대한 서로 다른 입장 두 개를 25자 안팎의 �
 """
 
 SYSTEM_PROMPT = _AGENT_INTRO + "\n" + PRINCIPLES
+
+# 원칙 텍스트의 해시. 평가 기록에 붙여 어느 프롬프트로 나온 결과인지 구분한다 (아티팩트와 같은 값).
+PROMPT_VERSION = hashlib.sha1(PRINCIPLES.encode()).hexdigest()[:8]
 
 
 def new_thought_message(text: str, recent_concepts: list[str] | None = None) -> str:

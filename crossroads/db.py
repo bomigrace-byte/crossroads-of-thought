@@ -50,6 +50,17 @@ CREATE TABLE IF NOT EXISTS trails (
   data TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS feedback (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  verdict TEXT NOT NULL,
+  prompt_version TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL,
+  data TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
 CREATE INDEX IF NOT EXISTS trails_anchor ON trails(anchor);
 CREATE INDEX IF NOT EXISTS trails_concept ON trails(concept);
 """
@@ -174,6 +185,39 @@ class Store:
                 "my_thought": r["free_text"],
             })
         return {"concept": concept, "explored_count": len(past), "past": past}
+
+    # ---------- feedback (품질 평가) ----------
+    def set_feedback(self, row: dict | None, fid: str) -> None:
+        """평가 하나를 쓰거나(row) 지운다(None). 같은 카드를 다시 누르면 덮어쓴다."""
+        with self._conn() as c:
+            if row is None:
+                c.execute("DELETE FROM feedback WHERE id=?", (fid,))
+                return
+            c.execute(
+                """INSERT INTO feedback(id,session_id,kind,verdict,prompt_version,provider,model,data,created_at)
+                   VALUES(?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(id) DO UPDATE SET verdict=excluded.verdict, data=excluded.data, created_at=excluded.created_at""",
+                (fid, row["session_id"], row["kind"], row["verdict"], row["prompt_version"], row["provider"],
+                 row["model"], json.dumps(row, ensure_ascii=False), row["at"]),
+            )
+
+    def list_feedback(self, prompt_version: str | None = None) -> list[dict]:
+        q, args = "SELECT data FROM feedback", ()
+        if prompt_version:
+            q, args = q + " WHERE prompt_version=?", (prompt_version,)
+        with self._conn() as c:
+            rows = c.execute(q + " ORDER BY created_at", args).fetchall()
+        return [json.loads(r["data"]) for r in rows]
+
+    def feedback_summary(self) -> list[dict]:
+        """프롬프트 버전 × 모델 × 유형별 평가 수."""
+        out: dict[tuple, dict] = {}
+        for f in self.list_feedback():
+            key = (f["prompt_version"], f["provider"], f["model"], f["kind"], f.get("type", ""))
+            row = out.setdefault(key, {"prompt_version": key[0], "provider": key[1], "model": key[2],
+                                       "kind": key[3], "type": key[4], "counts": {}})
+            row["counts"][f["verdict"]] = row["counts"].get(f["verdict"], 0) + 1
+        return list(out.values())
 
     def thought_map(self) -> dict:
         """사고지도: 개념 노드와 연결 엣지. 노드 크기는 그 개념이 나온 Trail 수."""

@@ -5,7 +5,6 @@
 PROMPT_VERSION은 원칙 텍스트의 해시라서, 평가 기록이 어느 프롬프트로 나온 결과인지 구분할 수 있다.
 """
 
-import hashlib
 import json
 import re
 import sys
@@ -13,10 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from crossroads.prompts import PRINCIPLES  # noqa: E402
+from crossroads.prompts import PRINCIPLES, PROMPT_VERSION  # noqa: E402
 
 page = ROOT / "artifact.html"
-version = hashlib.sha1(PRINCIPLES.encode()).hexdigest()[:8]
+version = PROMPT_VERSION
 js = json.dumps(PRINCIPLES, ensure_ascii=False).replace("<", "\\u003c")
 block = f'/*PRINCIPLES:BEGIN*/const PRINCIPLES={js};const PROMPT_VERSION="{version}";/*PRINCIPLES:END*/'
 text = page.read_text()

@@ -180,6 +180,7 @@ API 비용 없이 연결·질문 품질을 검증합니다.
 Claude API의 도구 사용으로 Core Loop를 운영합니다.
 
 - FastAPI + SQLite + 웹 UI (`crossroads/`, `static/`)
+- 카드·질문 평가를 프롬프트 버전과 모델 이름과 함께 기록
 - Concept과 Connection을 나눠 저장해 사고지도와 개인화에 대비
 - 저장은 AI를 거치지 않는 코드 경로라 응답을 잃지 않음
 - 테스트는 가짜 클라이언트로, API 키 없이 실행
@@ -267,6 +268,8 @@ python scripts/sync_artifact_prompt.py
 | POST | `/api/sessions/{id}/save` `{answer, free}` | Thought Trail 저장 |
 | GET / DELETE | `/api/trails`, `/api/trails/{id}` | 저장된 기록 |
 | GET | `/api/map` | 사고지도 (노드, 엣지) |
+| PUT | `/api/sessions/{id}/feedback` `{kind, index, verdict}` | 카드·질문 평가 (verdict가 null이면 취소) |
+| GET | `/api/feedback`, `/api/feedback/summary` | 평가 기록, 프롬프트 버전·모델·유형별 집계 |
 
 </details>
 

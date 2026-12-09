@@ -65,6 +65,11 @@ h3{font-size:15px;font-weight:500;color:var(--mute);margin:48px 0 12px}
 .card p.l{margin:0;color:var(--mute);font-size:15px}
 .card .btn{margin-top:auto;align-self:flex-start;background:none;color:var(--ink);border:1.5px solid var(--k);padding:10px 16px;min-height:44px}
 .card .btn:hover{background:color-mix(in srgb,var(--k) 14%,transparent)}
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:10px;font-size:13px;color:var(--mute)}
+.rate span{margin-right:2px}
+.rate button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;min-height:40px;font-size:13px;color:var(--ink)}
+.rate button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.question+.rate{border-top:0;padding-top:0;margin:-6px 0 18px}
 .wait{display:flex;align-items:center;gap:14px;color:var(--mute);padding:40px 0}
 .wait i{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--c1);border-right-color:var(--c2);border-bottom-color:var(--c3);border-left-color:var(--c4);animation:spin 1.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -195,6 +200,18 @@ async function api(path,opt={}){
  return j;
 }
 const post=(path,body)=>api(path,{method:'POST',body:JSON.stringify(body||{})});
+/* ---------- 품질 평가: 카드·질문마다 남기고, 서버가 프롬프트 버전·모델과 함께 저장 ---------- */
+const RATE_C=[['new','생각 못 한 연결'],['flat','뻔하다'],['forced','억지스럽다']];
+const RATE_Q=[['think','생각해보고 싶다'],['vague','막연하다'],['meh','와닿지 않는다']];
+const rateKey=(kind,i)=>kind==='c'?'c:'+cur.connections[i].concept:'q:'+cur.connections[cur.chosen].concept;
+const rateHTML=(kind,i,list)=>{const v=(cur.rate||{})[rateKey(kind,i)];
+ return `<div class="rate" role="group" aria-label="${kind==='c'?'이 연결은':'이 질문은'}"><span>${kind==='c'?'이 연결은':'이 질문은'}</span>${list.map(([id,n])=>`<button type="button" class="${v===id?'on':''}" aria-pressed="${v===id}" data-rate="${kind}:${i}:${id}">${n}</button>`).join('')}</div>`};
+async function rate(kind,i,verdict){
+ const key=rateKey(kind,i),prev=(cur.rate||{})[key],next=prev===verdict?null:verdict;
+ cur.rate={...(cur.rate||{}),[key]:next};saveDraft();
+ try{await api(`/api/sessions/${encodeURIComponent(cur.sid)}/feedback`,{method:'PUT',body:JSON.stringify({kind:kind==='c'?'connection':'question',index:i,verdict:next})});$('#foot').textContent='평가를 저장했어요.'}
+ catch(e){cur.rate={...cur.rate,[key]:prev};saveDraft();$('#foot').textContent=`평가를 저장하지 못했어요. ${e.message||''}`;kind==='c'?renderCross():(keepFree(),renderExplore())}
+}
 const store={remove:id=>api('/api/trails/'+encodeURIComponent(id),{method:'DELETE'})};
 async function initStore(){
  try{trails=await api('/api/trails')}catch(e){trails=[];$('#foot').textContent='기록을 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.';renderHome();return}
@@ -245,7 +262,7 @@ function crossError(err,retry,back){
 function renderCross(){
  $('#crossOrigin').textContent=cur.input;
  const cs=cur.connections;
- $('#crossBody').innerHTML=`<div class="cross" id="crossGrid"><svg id="roads" aria-hidden="true"></svg><div class="hub">${esc(cur.anchor)}</div>${cs.map((c,i)=>`<article class="card" style="--k:${kv(c.type)}"><span class="tag"><i></i>${esc((T[c.type]||T.direct).n)} · ${esc(c.relation||'')}</span><h4>${esc(cur.anchor)} × ${esc(c.concept)}</h4><p class="hook">${esc(c.hook)}</p><p class="l">${esc(c.line||'')}</p><button class="btn" data-pick="${i}">이 연결 탐색하기</button></article>`).join('')}</div>
+ $('#crossBody').innerHTML=`<div class="cross" id="crossGrid"><svg id="roads" aria-hidden="true"></svg><div class="hub">${esc(cur.anchor)}</div>${cs.map((c,i)=>`<article class="card" style="--k:${kv(c.type)}"><span class="tag"><i></i>${esc((T[c.type]||T.direct).n)} · ${esc(c.relation||'')}</span><h4>${esc(cur.anchor)} × ${esc(c.concept)}</h4><p class="hook">${esc(c.hook)}</p><p class="l">${esc(c.line||'')}</p><button class="btn" data-pick="${i}">이 연결 탐색하기</button>${rateHTML('c',i,RATE_C)}</article>`).join('')}</div>
  <div class="row"><button class="btn ghost" data-again>다른 연결 보기</button><button class="link" data-new>새 생각 입력</button></div>`;
  drawRoads();
 }
@@ -257,6 +274,7 @@ function drawRoads(){
 }
 const roRoads=new ResizeObserver(drawRoads);roRoads.observe($('#v-cross'));
 $('#crossBody').onclick=e=>{
+ const r=e.target.closest('[data-rate]');if(r){const[k,i,v]=r.dataset.rate.split(':');rate(k,+i,v);return renderCross()}
  const p=e.target.closest('[data-pick]');if(p)return pickConn(+p.dataset.pick);
  if(e.target.closest('[data-again]'))return moreConns();
  if(e.target.closest('[data-new]')){show('home');$('#askIn').focus()}
@@ -277,12 +295,13 @@ function renderExplore(){
  const k=cur.connections[cur.chosen],x=cur.explore;
  $('#exploreBody').style.setProperty('--k',kv(k.type));
  $('#exploreBody').innerHTML=`${pairHTML(k)}<div class="road"><p class="expl">${esc(x.explanation)}</p>${x.fact_note?`<p class="fact">${esc(x.fact_note)}</p>`:''}</div>
- <p class="question">${esc(x.question)}</p>
+ <p class="question">${esc(x.question)}</p>${rateHTML('q',0,RATE_Q)}
  <div class="opts" role="radiogroup" aria-label="나의 선택">${x.options.map((o,i)=>`<button class="opt${cur.answer===o?' on':''}" role="radio" aria-checked="${cur.answer===o}" data-opt="${i}">${esc(o)}</button>`).join('')}</div>
  <div id="freeBox">${cur.free||cur.freeOpen?`<textarea id="free" placeholder="떠오른 생각을 한두 줄로 남겨도 충분해요.">${esc(cur.free)}</textarea>`:`<button class="link" data-free>+ 내 생각 더하기</button>`}</div>
  <div class="row"><button class="btn" id="saveBtn" ${cur.answer||norm(cur.free)?'':'disabled'}>이 흐름 저장하기</button></div><p id="saveMsg" class="hint"></p>`;
 }
 $('#exploreBody').onclick=e=>{
+ const r=e.target.closest('[data-rate]');if(r){const[k,i,v]=r.dataset.rate.split(':');keepFree();rate(k,+i,v);return renderExplore()}
  if(e.target.closest('[data-back]')){show('cross');return renderCross()}
  if(e.target.closest('[data-retry]'))return pickConn(cur.chosen);
  const o=e.target.closest('[data-opt]');if(o){cur.answer=cur.explore.options[+o.dataset.opt];saveDraft();keepFree();return renderExplore()}

@@ -54,6 +54,7 @@ class CrossroadsAgent:
         sid = self.store.create_session(text)
         session = self.store.load_session(sid)
         session["state"]["provider"] = self.llm.name
+        session["state"]["model"] = getattr(self.llm, "model", "")
         result = self._turn(session, prompts.new_thought_message(text, self.recent_concepts()), "present_connections")
         return {"session_id": sid, "input": text, **result}
 
@@ -103,6 +104,39 @@ class CrossroadsAgent:
             "related": x["related"],
         }
         return self.store.save_trail(trail)
+
+    VERDICTS = {"connection": ("new", "flat", "forced"), "question": ("think", "vague", "meh")}
+
+    def rate(self, sid: str, kind: str, index: int, verdict: str | None) -> dict:
+        """카드(connection) 또는 질문(question)에 평가를 남긴다. verdict=None이면 지운다. 모델을 부르지 않는다."""
+        s = self.store.load_session(sid)
+        if not s:
+            raise AgentError("탐색 세션을 찾을 수 없어요.", "not_found")
+        st = s["state"]
+        if kind not in self.VERDICTS or (verdict is not None and verdict not in self.VERDICTS[kind]):
+            raise AgentError("알 수 없는 평가예요.", "bad_feedback")
+        conns = st.get("connections") or []
+        if kind == "question":
+            if st.get("chosen") is None or not st.get("exploration"):
+                raise AgentError("아직 질문이 없어요.", "not_ready")
+            index = st["chosen"]
+        if not 0 <= index < len(conns):
+            raise AgentError("평가할 수 있는 연결이 아니에요.", "bad_index")
+        k = conns[index]
+        fid = f"{sid}-{'q' if kind == 'question' else 'c'}-{k['concept']}"
+        if verdict is None:
+            self.store.set_feedback(None, fid)
+            return {"id": fid, "verdict": None}
+        row = {"session_id": sid, "kind": kind, "verdict": verdict, "at": now_ms(),
+               "prompt_version": prompts.PROMPT_VERSION, "provider": st.get("provider", self.llm.name),
+               "model": st.get("model", getattr(self.llm, "model", "")),
+               "input": s["input"], "anchor": st.get("anchor", ""),
+               **{f: k.get(f, "") for f in ("type", "concept", "relation", "hook", "line", "reason")}}
+        if kind == "question":
+            x = st["exploration"]
+            row.update(question=x["question"], explanation=x["explanation"], fact_note=x["fact_note"])
+        self.store.set_feedback(row, fid)
+        return {"id": fid, "verdict": verdict}
 
     def recent_concepts(self, limit: int = 30) -> list[str]:
         """최근 탐색에서 제안한 연결 개념(저장 여부와 상관없이). 같은 개념이 여러 입력에서 되풀이되지 않게 프롬프트에 넣는다."""

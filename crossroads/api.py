@@ -16,7 +16,7 @@ from .agent import AgentError, CrossroadsAgent
 from .db import Store
 
 ROOT = Path(__file__).resolve().parent.parent
-STATUS = {"empty_input": 400, "bad_index": 400, "bad_answer": 400, "empty_answer": 400, "not_ready": 409,
+STATUS = {"empty_input": 400, "bad_index": 400, "bad_answer": 400, "bad_feedback": 400, "empty_answer": 400, "not_ready": 409,
           "not_found": 404, "provider_mismatch": 409, "rate_limited": 429, "busy": 503, "refusal": 422, "auth": 503, "connection": 503}
 
 app = FastAPI(title="생각의 교차로")
@@ -44,6 +44,12 @@ class NewThought(BaseModel):
 
 class Choice(BaseModel):
     index: int
+
+
+class Rating(BaseModel):
+    kind: str  # connection | question
+    index: int = 0
+    verdict: str | None = None  # None이면 평가 취소
 
 
 class Reply(BaseModel):
@@ -74,6 +80,21 @@ def choose(sid: str, body: Choice):
 @app.post("/api/sessions/{sid}/save")
 def save(sid: str, body: Reply):
     return agent().save(sid, body.answer, body.free)
+
+
+@app.put("/api/sessions/{sid}/feedback")
+def rate(sid: str, body: Rating):
+    return agent().rate(sid, body.kind, body.index, body.verdict)
+
+
+@app.get("/api/feedback")
+def feedback(prompt_version: str | None = None):
+    return store.list_feedback(prompt_version)
+
+
+@app.get("/api/feedback/summary")
+def feedback_summary():
+    return store.feedback_summary()
 
 
 @app.get("/api/trails")
