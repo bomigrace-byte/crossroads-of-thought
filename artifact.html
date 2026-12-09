@@ -323,8 +323,12 @@ async function startCross(input,ctx){
 }
 function crossError(err,input){
  const code=err&&err.code;
- const msg=code==='no_ai'||code==='not_granted'?'이 화면에서는 AI 연결을 쓸 수 없어요. claude.ai에서 이 페이지를 열고 Claude 사용을 허용하면 직접 입력한 생각으로 탐색할 수 있어요.':code==='rate_limited'?'잠깐 요청이 많았어요. 조금 뒤에 다시 시도해 주세요.':'연결을 만드는 중에 문제가 생겼어요. 입력은 그대로 남아 있어요.';
- $('#crossBody').innerHTML=`<div class="err"><p>${esc(msg)}</p><button class="btn" data-retry>다시 시도</button> <button class="btn ghost" data-demo>예시 '욕망'으로 둘러보기</button></div>`;
+ // 카카오톡·인스타그램 같은 앱 안 브라우저에서는 Claude 기능이 오지 않는 경우가 많다
+ const inApp=/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps|everytimeApp/i.test(navigator.userAgent);
+ const help=code==='not_granted'?'<p>Claude 사용을 허용하지 않아서 연결을 만들 수 없었어요. <b>다시 시도</b>를 누르고, 허용할지 물으면 허용해 주세요.</p>'
+  :code==='no_ai'?`<p>이 화면에서는 Claude를 부를 수 없어요. 아래를 확인해 주세요.</p><ol style="margin:0 0 12px;padding-left:1.2em">${inApp?'<li><b>앱 안의 브라우저로 열었어요.</b> 공유·메뉴 버튼에서 <b>Safari(또는 Chrome)로 열기</b>를 눌러 주세요.</li>':''}<li><b>claude.ai에 로그인</b>되어 있는지 확인해 주세요. 무료 계정도 쓸 수 있어요.</li><li>그래도 안 되면 <b>Claude 앱</b>이나 <b>컴퓨터 브라우저</b>에서 열어 주세요.</li></ol>`
+  :`<p>${esc(code==='rate_limited'?'잠깐 요청이 많았어요. 조금 뒤에 다시 시도해 주세요.':'연결을 만드는 중에 문제가 생겼어요. 입력은 그대로 남아 있어요.')}</p>`;
+ $('#crossBody').innerHTML=`<div class="err">${help}<button class="btn" data-retry>다시 시도</button> <button class="btn ghost" data-demo>예시 '욕망'으로 둘러보기</button></div>`;
  $('#crossBody').querySelector('[data-retry]').onclick=()=>startCross(input,cur&&cur.ctx);
  $('#crossBody').querySelector('[data-demo]').onclick=()=>{cur={input:'욕망',demo:true,input_type:DEMO.input_type,anchor:DEMO.anchor,connections:DEMO.connections,chosen:null};$('#crossOrigin').textContent='욕망';saveDraft();renderCross()};
 }
