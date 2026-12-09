@@ -48,24 +48,25 @@ class CrossroadsAgent:
         self.llm = backend or (AnthropicBackend(client) if client is not None else make_backend())
 
     # ---------- 공개 단계 ----------
-    def start(self, text: str) -> dict:
+    # user_id: 브라우저마다 주는 익명 ID. 모든 단계는 그 사용자의 세션·기록만 다룬다.
+    def start(self, text: str, user_id: str = "") -> dict:
         text = " ".join(text.split())
         if not text:
             raise AgentError("생각을 한 단어라도 입력해 주세요.", "empty_input")
-        sid = self.store.create_session(text)
+        sid = self.store.create_session(text, user_id)
         session = self.store.load_session(sid)
         session["state"]["provider"] = self.llm.name
-        session["state"]["model"] = getattr(self.llm, "model", "")
-        result = self._turn(session, prompts.new_thought_message(text, self.recent_concepts()), "present_connections")
+        session["state"]["model"] = self.llm.pick_model()
+        result = self._turn(session, prompts.new_thought_message(text, self.recent_concepts(user_id)), "present_connections")
         return {"session_id": sid, "input": text, **result}
 
-    def more(self, sid: str) -> dict:
-        session = self._session(sid)
+    def more(self, sid: str, user_id: str = "") -> dict:
+        session = self._session(sid, user_id)
         result = self._turn(session, prompts.more_message(), "present_connections")
         return {"session_id": sid, "input": session["input"], **result}
 
-    def choose(self, sid: str, index: int) -> dict:
-        session = self._session(sid)
+    def choose(self, sid: str, index: int, user_id: str = "") -> dict:
+        session = self._session(sid, user_id)
         conns = session["state"].get("connections") or []
         if not 0 <= index < len(conns):
             raise AgentError("고를 수 있는 연결이 아니에요.", "bad_index")
@@ -73,9 +74,9 @@ class CrossroadsAgent:
         result = self._turn(session, prompts.choose_message(index, conns[index]["concept"]), "present_exploration")
         return {"session_id": sid, "chosen": conns[index], **result}
 
-    def save(self, sid: str, answer: str = "", free_text: str = "") -> dict:
+    def save(self, sid: str, answer: str = "", free_text: str = "", user_id: str = "") -> dict:
         """Thought Trail 저장. 모델을 부르지 않는다."""
-        session = self._session(sid)
+        session = self._session(sid, user_id)
         st = session["state"]
         if st.get("chosen") is None or not st.get("exploration"):
             raise AgentError("아직 탐색한 연결이 없어요.", "not_ready")
@@ -90,6 +91,7 @@ class CrossroadsAgent:
         trail = {
             "id": "t_" + uuid.uuid4().hex[:12],
             "session_id": sid,
+            "user_id": user_id,
             "created_at": now_ms(),
             "input": session["input"],
             "input_type": st.get("input_type", ""),
@@ -108,10 +110,10 @@ class CrossroadsAgent:
 
     VERDICTS = {"connection": ("new", "flat", "forced"), "question": ("think", "vague", "meh")}
 
-    def rate(self, sid: str, kind: str, index: int, verdict: str | None) -> dict:
+    def rate(self, sid: str, kind: str, index: int, verdict: str | None, user_id: str = "") -> dict:
         """카드(connection) 또는 질문(question)에 평가를 남긴다. verdict=None이면 지운다. 모델을 부르지 않는다."""
         s = self.store.load_session(sid)
-        if not s:
+        if not s or s["user_id"] != user_id:
             raise AgentError("탐색 세션을 찾을 수 없어요.", "not_found")
         st = s["state"]
         if kind not in self.VERDICTS or (verdict is not None and verdict not in self.VERDICTS[kind]):
@@ -128,7 +130,7 @@ class CrossroadsAgent:
         if verdict is None:
             self.store.set_feedback(None, fid)
             return {"id": fid, "verdict": None}
-        row = {"session_id": sid, "kind": kind, "verdict": verdict, "at": now_ms(),
+        row = {"session_id": sid, "user_id": user_id, "kind": kind, "verdict": verdict, "at": now_ms(),
                "prompt_version": prompts.PROMPT_VERSION, "provider": st.get("provider", self.llm.name),
                "model": st.get("model", getattr(self.llm, "model", "")),
                "input": s["input"], "anchor": st.get("anchor", ""),
@@ -139,24 +141,24 @@ class CrossroadsAgent:
         self.store.set_feedback(row, fid)
         return {"id": fid, "verdict": verdict}
 
-    def recent_concepts(self, limit: int = 30) -> list[str]:
+    def recent_concepts(self, user_id: str = "", limit: int = 30) -> list[str]:
         """최근 탐색에서 제안한 연결 개념(저장 여부와 상관없이). 같은 개념이 여러 입력에서 되풀이되지 않게 프롬프트에 넣는다."""
-        return self.store.recent_shown()[:limit]
+        return self.store.recent_shown(user_id)[:limit]
 
     # ---------- 내부 ----------
-    def _session(self, sid: str) -> dict:
+    def _session(self, sid: str, user_id: str = "") -> dict:
         s = self.store.load_session(sid)
-        if not s:
+        if not s or s["user_id"] != user_id:  # 다른 사람의 세션은 없는 것과 같다
             raise AgentError("탐색 세션을 찾을 수 없어요.", "not_found")
         provider = s["state"].get("provider", "anthropic")
         if s["messages"] and provider != self.llm.name:
             raise AgentError("다른 모델로 시작한 탐색이에요. 새 생각으로 다시 시작해 주세요.", "provider_mismatch")
         return s
 
-    def _run_tool(self, name: str, data: dict, exit_tool: str, state: dict):
+    def _run_tool(self, name: str, data: dict, exit_tool: str, state: dict, user_id: str = ""):
         """(결과 문자열, 출구 페이로드 또는 None)을 돌려준다. 고칠 수 있는 문제는 ToolInputError."""
         if name == "lookup_thought_map":
-            return json.dumps(self.store.lookup(str(data.get("concept", ""))), ensure_ascii=False), None
+            return json.dumps(self.store.lookup(str(data.get("concept", "")), user_id), ensure_ascii=False), None
         if name != exit_tool:
             raise ToolInputError(f"지금 단계에서는 {exit_tool} 도구로 끝내 주세요.")
         if name == "present_connections":
@@ -171,8 +173,13 @@ class CrossroadsAgent:
 
         for _ in range(MAX_STEPS):
             try:
-                reply = self.llm.call(history)
+                reply = self.llm.call(history, state.get("model"))
             except LLMError as e:
+                # 새 탐색의 첫 요청에서 하루 한도에 걸리면, 아직 쓸 수 있는 다음 모델로 바꿔 다시 시도한다.
+                # (탐색 도중에는 바꾸지 않는다: 앞선 응답의 생각 서명이 다른 모델에서는 맞지 않을 수 있다)
+                if e.code == "quota_daily" and len(history) == 1 and self.llm.mark_exhausted(state.get("model", "")):
+                    state["model"] = self.llm.pick_model()
+                    continue
                 raise _llm_error(e, self.llm.label) from e
             if reply.stop == "refusal":  # 이 단계는 저장하지 않는다
                 raise AgentError("이 생각으로는 연결을 만들 수 없었어요. 다른 표현으로 입력해 보세요.", "refusal")
@@ -187,7 +194,7 @@ class CrossroadsAgent:
             results, payload = [], None
             for c in reply.calls:
                 try:
-                    text, out = self._run_tool(c.name, c.args, exit_tool, state)
+                    text, out = self._run_tool(c.name, c.args, exit_tool, state, session.get("user_id", ""))
                     results.append({"id": c.id, "name": c.name, "text": text, "is_error": False})
                     payload = out or payload
                 except ToolInputError as e:

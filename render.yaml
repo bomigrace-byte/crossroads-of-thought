@@ -1,0 +1,14 @@
+# Render 블루프린트: 저장소를 Render에 연결하면 이 설정대로 웹 서비스를 만든다.
+services:
+  - type: web
+    name: crossroads-of-thought
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: CROSSROADS_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false            # 만들 때 Render 화면에서 직접 입력
+      - key: CROSSROADS_ADMIN_TOKEN
+        generateValue: true    # 평가 모아보기용 관리자 토큰 (Render가 만들어 준다)

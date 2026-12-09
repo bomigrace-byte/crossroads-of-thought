@@ -151,3 +151,27 @@ def test_gemini_daily_quota_message(store):
     with pytest.raises(AgentError) as e:
         CrossroadsAgent(store, backend=GeminiBackend(Out([]))).start("욕망")
     assert e.value.code == "quota_daily" and "내일" in str(e.value)
+
+
+def test_gemini_falls_back_to_next_model_when_daily_quota_is_used_up(store):
+    from google.genai import errors
+
+    class QuotaOnFirst(FakeGenai):
+        def _gen(self, model, contents, config):
+            self.models_tried = getattr(self, "models_tried", []) + [model]
+            if model == "gemini-3.8-flash":
+                raise errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                    "message": "Generate content requests per day limit exceeded on Free Tier."}})
+            return super()._gen(model, contents, config)
+
+    fake = QuotaOnFirst([gresp(present()), gresp(("present_exploration", EXPLORE, "c3"))])
+    agent = CrossroadsAgent(store, backend=GeminiBackend(fake))
+    r = agent.start("욕망")
+    agent.choose(r["session_id"], 0)
+    # 첫 모델이 한도에 걸리자 다음 모델로 탐색을 시작하고, 그 탐색은 끝까지 같은 모델로 간다
+    assert fake.models_tried == ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash"]
+    assert store.load_session(r["session_id"])["state"]["model"] == "gemini-3.5-flash"
+    # 다음 새 탐색은 한도에 걸린 모델을 건너뛴다
+    fake.script.append(gresp(present()))
+    agent.start("분노")
+    assert fake.models_tried[-1] == "gemini-3.5-flash"

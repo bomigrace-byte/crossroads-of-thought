@@ -92,11 +92,17 @@ class AnthropicBackend:
         drop = {"thinking", "redacted_thinking", "tool_use"}
         return [b for i, b in enumerate(blocks) if i >= last_fb or b.get("type") not in drop]
 
-    def call(self, history: list[dict]) -> Reply:
+    def pick_model(self) -> str:
+        return self.model
+
+    def mark_exhausted(self, model: str) -> bool:
+        return False  # 대체 모델 없음
+
+    def call(self, history: list[dict], model: str | None = None) -> Reply:
         a = self._anthropic
         try:
             resp = self.client.beta.messages.create(
-                model=self.model,
+                model=model or self.model,
                 max_tokens=16000,
                 system=[{"type": "text", "text": prompts.SYSTEM_PROMPT}],
                 tools=TOOLS,
@@ -137,7 +143,12 @@ class GeminiBackend:
         self.types, self.errors = types, errors
         # 키는 GEMINI_API_KEY 또는 GOOGLE_API_KEY 환경 변수에서 읽는다
         self.client = client or genai.Client()
-        self.model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+        # 하루 무료 한도를 다 쓰면 다음 모델로 넘어간다 (모델마다 한도가 따로 있다). 앞쪽일수록 품질 우선.
+        chain = os.environ.get("GEMINI_MODELS") or os.environ.get("GEMINI_MODEL") or \
+            "gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite"
+        self.models = [m.strip() for m in chain.split(",") if m.strip()]
+        self.model = self.models[0]
+        self._exhausted: dict[str, str] = {}  # 모델 → 한도를 다 쓴 날 (태평양 시간 기준 날짜)
         cfg = dict(
             system_instruction=prompts.SYSTEM_PROMPT,
             tools=[types.Tool(function_declarations=[
@@ -167,12 +178,30 @@ class GeminiBackend:
     def results_message(self, results: list[dict]) -> dict:
         return {"role": "user", "parts": self._parts(results)}
 
-    def call(self, history: list[dict]) -> Reply:
+    @staticmethod
+    def _quota_day() -> str:
+        # 무료 등급 하루 한도는 태평양 시간 자정에 초기화된다 (UTC-8 근사)
+        return time.strftime("%Y-%m-%d", time.gmtime(time.time() - 8 * 3600))
+
+    def pick_model(self) -> str:
+        today = self._quota_day()
+        for m in self.models:
+            if self._exhausted.get(m) != today:
+                return m
+        return self.models[0]
+
+    def mark_exhausted(self, model: str) -> bool:
+        """오늘 한도를 다 쓴 모델로 표시한다. 아직 쓸 수 있는 다른 모델이 있으면 True."""
+        self._exhausted[model] = self._quota_day()
+        return self.pick_model() != model and self._exhausted.get(self.pick_model()) != self._quota_day()
+
+    def call(self, history: list[dict], model: str | None = None) -> Reply:
         T, E = self.types, self.errors
+        model = model or self.pick_model()
         contents = [T.Content.model_validate(m) for m in history]
         for attempt in range(self.retries + 1):
             try:
-                resp = self.client.models.generate_content(model=self.model, contents=contents, config=self.config)
+                resp = self.client.models.generate_content(model=model, contents=contents, config=self.config)
                 break
             except E.APIError as e:
                 code = getattr(e, "code", 0)

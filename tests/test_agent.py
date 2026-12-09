@@ -190,13 +190,17 @@ def test_feedback_round_trip(store, monkeypatch):
     c.post(f"/api/sessions/{sid}/choose", json={"index": 2})
     assert c.put(f"/api/sessions/{sid}/feedback", json={"kind": "question", "verdict": "think"}).json()["verdict"] == "think"
     c.put(f"/api/sessions/{sid}/feedback", json={"kind": "connection", "index": 0, "verdict": None})  # 취소
-    rows = c.get("/api/feedback").json()
+    assert c.get("/api/feedback").status_code == 403  # 관리자 토큰 없이는 닫혀 있다
+    monkeypatch.setenv("CROSSROADS_ADMIN_TOKEN", "secret-token")
+    assert c.get("/api/feedback", headers={"X-Admin-Token": "wrong"}).status_code == 403
+    adm = {"X-Admin-Token": "secret-token"}
+    rows = c.get("/api/feedback", headers=adm).json()
     assert sorted((r["kind"], r["concept"], r["verdict"]) for r in rows) == [
         ("connection", "장바구니", "new"), ("question", "미니멀리즘", "think")]
     from crossroads.prompts import PROMPT_VERSION
     assert all(r["prompt_version"] == PROMPT_VERSION and r["provider"] == "anthropic" for r in rows)
     assert rows[1]["question"] == EXPLORE["question"]
-    summary = c.get("/api/feedback/summary").json()
+    summary = c.get("/api/feedback/summary", headers=adm).json()
     assert {(s["kind"], s["type"]): s["counts"] for s in summary} == {
         ("connection", "unexpected"): {"new": 1}, ("question", "contrast"): {"think": 1}}
 
@@ -210,3 +214,29 @@ def test_concluding_explanation_is_returned_to_agent(store):
     agent.choose(sid, 0)
     err = fake.calls[2][-1]["content"][0]
     assert err["is_error"] and "결론" in err["content"]
+
+
+def test_users_are_separated(store, monkeypatch):
+    """브라우저(쿠키)가 다르면 서로의 세션·기록·사고지도를 볼 수 없다."""
+    fake = FakeClient([msg(present()), msg(tool("present_exploration", EXPLORE, "t3")), msg(present(
+        [dict(c, concept=c["concept"] + "2") for c in CONNS], "t4"))])
+    monkeypatch.setattr(api_mod, "store", store)
+    monkeypatch.setattr(api_mod, "_agent", CrossroadsAgent(store, fake))
+    alice, bob = TestClient(api_mod.app), TestClient(api_mod.app)
+    sid = alice.post("/api/sessions", json={"text": "욕망"}).json()["session_id"]
+    assert alice.cookies.get("cx_uid") and not bob.cookies.get("cx_uid")
+    alice.post(f"/api/sessions/{sid}/choose", json={"index": 1})
+    t = alice.post(f"/api/sessions/{sid}/save", json={"answer": EXPLORE["options"][0], "free": "나만의 생각"}).json()
+
+    bob.get("/")  # 첫 화면에서 쿠키를 받는다
+    assert bob.cookies.get("cx_uid") and bob.cookies.get("cx_uid") != alice.cookies.get("cx_uid")
+    assert bob.get("/api/trails").json() == []
+    assert bob.get("/api/map").json() == {"nodes": [], "edges": []}
+    assert bob.get(f"/api/trails/{t['id']}").status_code == 404
+    assert bob.delete(f"/api/trails/{t['id']}").status_code == 404
+    assert bob.post(f"/api/sessions/{sid}/choose", json={"index": 0}).status_code == 404
+    assert bob.put(f"/api/sessions/{sid}/feedback", json={"kind": "connection", "index": 0, "verdict": "new"}).status_code == 404
+    # 밥의 새 탐색에는 앨리스의 '최근 개념'이 넘어가지 않는다
+    bob.post("/api/sessions", json={"text": "분노"})
+    assert "제안한 연결 개념" not in fake.calls[-1][-1]["content"][-1]["text"]
+    assert [x["id"] for x in alice.get("/api/trails").json()] == [t["id"]]

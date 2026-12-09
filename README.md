@@ -256,6 +256,18 @@ python scripts/sync_artifact_prompt.py
 </details>
 
 <details>
+<summary><b>배포</b></summary>
+
+<br>
+
+- `Dockerfile`과 `render.yaml`(Render 블루프린트)이 들어 있습니다.
+- 환경 변수: `GEMINI_API_KEY`(필수), `CROSSROADS_ADMIN_TOKEN`(평가 모아보기용), `CROSSROADS_DB`(기본 `/data/crossroads.db`)
+- 로그인 없이 브라우저마다 익명 ID 쿠키로 사용자를 나눕니다. 각자의 기록·사고지도·평가는 서로 보이지 않습니다.
+- Gemini 무료 등급의 하루 한도를 다 쓰면 `GEMINI_MODELS`의 다음 모델로 넘어갑니다 (기본 `gemini-3.8-flash,gemini-3.5-flash,gemini-3.5-flash-lite`).
+
+</details>
+
+<details>
 <summary><b>API</b></summary>
 
 <br>
@@ -269,7 +281,7 @@ python scripts/sync_artifact_prompt.py
 | GET / DELETE | `/api/trails`, `/api/trails/{id}` | 저장된 기록 |
 | GET | `/api/map` | 사고지도 (노드, 엣지) |
 | PUT | `/api/sessions/{id}/feedback` `{kind, index, verdict}` | 카드·질문 평가 (verdict가 null이면 취소) |
-| GET | `/api/feedback`, `/api/feedback/summary` | 평가 기록, 프롬프트 버전·모델·유형별 집계 |
+| GET | `/api/feedback`, `/api/feedback/summary` | 평가 기록, 프롬프트 버전·모델·유형별 집계 (헤더 `X-Admin-Token` 필요) |
 
 </details>
 
