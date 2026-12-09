@@ -111,6 +111,8 @@ def validate_connections(data: dict, already_shown: set[str]) -> dict:
             raise ToolInputError(f"'{concept}'가 두 번 나왔어요.")
         if concept in already_shown:
             raise ToolInputError(f"'{concept}'는 이번 대화에서 이미 제시했어요. 새 연결을 골라 주세요.")
+        if c.get("relation") not in RELATIONS:
+            raise ToolInputError(f"'{concept}'의 relation '{c.get('relation')}'은 쓸 수 없어요. {', '.join(RELATIONS)} 중 하나로 적어 주세요.")
         seen.add(concept)
         out.append({
             "type": c["type"],

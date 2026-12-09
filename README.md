@@ -198,7 +198,7 @@ Claude API의 도구 사용으로 Core Loop를 운영합니다.
 - 탐색 세션 하나가 Claude와의 대화 하나입니다. 대화 기록은 append-only로 저장하고, 실패한 단계는 저장하지 않아 같은 요청으로 다시 시도할 수 있습니다.
 - **모델 공급자를 고를 수 있습니다.** Claude와 Gemini 중 하나를 쓰고, 공급자별 차이는 `crossroads/llm.py`가 맡습니다. 에이전트 루프, 도구, 검증, 저장은 그대로입니다.
   - Claude: `claude-opus-5-5`, adaptive thinking, effort `medium` (`CROSSROADS_MODEL`, `CROSSROADS_EFFORT`), 서버 측 refusal fallback
-  - Gemini: `GEMINI_MODEL`(기본 `gemini-2.5-flash`), 함수 호출, thought_signature를 그대로 되돌려 보냄 (`GEMINI_THINKING_LEVEL`로 생각 수준 지정 가능)
+  - Gemini: `GEMINI_MODEL`(기본 `gemini-3.8-flash`), 함수 호출, thought_signature를 그대로 되돌려 보냄 (`GEMINI_THINKING_LEVEL`로 생각 수준 지정 가능)
   - `CROSSROADS_PROVIDER=anthropic|gemini`. 비워 두면 `GEMINI_API_KEY`가 있을 때 Gemini, 아니면 Claude
   - 탐색 세션은 시작한 공급자로만 이어갑니다.
 

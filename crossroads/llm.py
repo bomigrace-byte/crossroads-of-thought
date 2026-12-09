@@ -14,15 +14,20 @@ Claude의 thinking 블록, Gemini의 thought_signature가 유효하게 남는다
 
 from __future__ import annotations
 
+import logging
 import os
+import time
 from dataclasses import dataclass, field
 
 from . import prompts
 from .tools import TOOLS
 
 
+log = logging.getLogger("crossroads.llm")
+
+
 class LLMError(Exception):
-    """agent.py가 사용자용 메시지로 바꾸는 공급자 오류. code: rate_limited|auth|api_error|connection"""
+    """agent.py가 사용자용 메시지로 바꾸는 공급자 오류. code: rate_limited|busy|auth|api_error|connection"""
 
     def __init__(self, code: str, provider: str):
         super().__init__(code)
@@ -132,7 +137,7 @@ class GeminiBackend:
         self.types, self.errors = types, errors
         # 키는 GEMINI_API_KEY 또는 GOOGLE_API_KEY 환경 변수에서 읽는다
         self.client = client or genai.Client()
-        self.model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+        self.model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
         cfg = dict(
             system_instruction=prompts.SYSTEM_PROMPT,
             tools=[types.Tool(function_declarations=[
@@ -143,6 +148,7 @@ class GeminiBackend:
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(mode="AUTO")),
         )
+        self.retries, self.backoff = 3, 2.0
         level = os.environ.get("GEMINI_THINKING_LEVEL")  # 예: LOW, MEDIUM, HIGH (모델이 지원할 때만)
         if level:
             cfg["thinking_config"] = types.ThinkingConfig(thinking_level=level.upper())
@@ -163,17 +169,23 @@ class GeminiBackend:
 
     def call(self, history: list[dict]) -> Reply:
         T, E = self.types, self.errors
-        try:
-            resp = self.client.models.generate_content(
-                model=self.model,
-                contents=[T.Content.model_validate(m) for m in history],
-                config=self.config,
-            )
-        except E.APIError as e:
-            code = {429: "rate_limited", 401: "auth", 403: "auth"}.get(getattr(e, "code", 0), "api_error")
-            raise LLMError(code, self.name) from e
-        except Exception as e:  # 네트워크 계층 오류 (httpx 등)
-            raise LLMError("connection", self.name) from e
+        contents = [T.Content.model_validate(m) for m in history]
+        for attempt in range(self.retries + 1):
+            try:
+                resp = self.client.models.generate_content(model=self.model, contents=contents, config=self.config)
+                break
+            except E.APIError as e:
+                code = getattr(e, "code", 0)
+                # 500·503(요청 폭주 등)은 대개 잠깐이면 풀린다: 조금 기다렸다가 다시 시도
+                if code in (500, 503) and attempt < self.retries:
+                    time.sleep(self.backoff * (2 ** attempt))
+                    continue
+                log.warning("Gemini API 오류 %s: %s", code, getattr(e, "message", e))
+                kind = {429: "rate_limited", 503: "busy", 401: "auth", 403: "auth"}.get(code, "api_error")
+                raise LLMError(kind, self.name) from e
+            except Exception as e:  # 네트워크 계층 오류 (httpx 등)
+                log.warning("Gemini 연결 오류: %r", e)
+                raise LLMError("connection", self.name) from e
 
         if resp.prompt_feedback and resp.prompt_feedback.block_reason:
             return Reply(None, stop="refusal")

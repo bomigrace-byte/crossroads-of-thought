@@ -111,3 +111,30 @@ def test_session_stays_with_its_provider(store):
     with pytest.raises(AgentError) as e:
         claude.choose(sid, 0)
     assert e.value.code == "provider_mismatch"
+
+
+def test_gemini_retries_when_busy(store):
+    from google.genai import errors
+
+    busy = errors.ServerError(503, {"error": {"code": 503, "message": "high demand", "status": "UNAVAILABLE"}})
+
+    class Flaky(FakeGenai):
+        def _gen(self, model, contents, config):
+            if not getattr(self, "failed", False):
+                self.failed = True
+                raise busy
+            return super()._gen(model, contents, config)
+
+    fake = Flaky([gresp(present())])
+    backend = GeminiBackend(fake)
+    backend.backoff = 0
+    r = CrossroadsAgent(store, backend=backend).start("욕망")
+    assert len(r["connections"]) == 4 and fake.failed
+
+
+def test_gemini_invalid_relation_goes_back(store):
+    bad = [dict(c) for c in CONNS]
+    bad[3]["relation"] = "unexpected"  # Gemini가 실제로 낸 실수: 유형 이름을 관계 칸에 씀
+    agent, fake = agent_with(store, [gresp(present(bad, "x")), gresp(present())])
+    agent.start("욕망")
+    assert "relation" in fake.calls[1][-1]["parts"][0]["function_response"]["response"]["error"]
