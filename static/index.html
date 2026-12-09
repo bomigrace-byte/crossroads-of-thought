@@ -225,7 +225,7 @@ $('#recent').onclick=e=>{const b=e.target.closest('[data-trail]');if(b)viewTrail
 async function startCross(input){
  cur={input,sid:null,connections:null,chosen:null};saveDraft();
  $('#crossOrigin').textContent=input;show('cross');
- waitCross('네 갈래 길을 찾는 중이에요…');
+ waitCross('네 갈래 길을 찾는 중이에요… 30초쯤 걸릴 수 있어요.');
  try{const r=await post('/api/sessions',{text:input});if(!cur||cur.input!==input)return;
   Object.assign(cur,{sid:r.session_id,input_type:r.input_type,anchor:r.anchor,connections:r.connections});saveDraft();renderCross()}
  catch(e){if(cur&&cur.input===input)crossError(e,()=>startCross(input))}
@@ -267,7 +267,7 @@ async function pickConn(i){
  cur.chosen=i;cur.explore=null;cur.answer=null;cur.free='';saveDraft();show('explore');
  const k=cur.connections[i],sid=cur.sid;
  $('#exploreBody').style.setProperty('--k',kv(k.type));
- $('#exploreBody').innerHTML=`${pairHTML(k)}<div class="wait"><i></i>이 길을 따라가 보는 중이에요…</div>`;
+ $('#exploreBody').innerHTML=`${pairHTML(k)}<div class="wait"><i></i>이 길을 따라가 보는 중이에요… 30초쯤 걸릴 수 있어요.</div>`;
  try{const r=await post(`/api/sessions/${encodeURIComponent(sid)}/choose`,{index:i});if(!cur||cur.sid!==sid||cur.chosen!==i)return;
   cur.explore={explanation:r.explanation,fact_note:r.fact_note,question:r.question,options:r.options,related:r.related};saveDraft();renderExplore()}
  catch(e){if(cur&&cur.sid===sid&&cur.chosen===i)$('#exploreBody').innerHTML=`${pairHTML(k)}<div class="err"><p>${esc(e.message)}</p><button class="btn" data-retry>다시 시도</button> <button class="link" data-back>다른 연결 고르기</button></div>`}
