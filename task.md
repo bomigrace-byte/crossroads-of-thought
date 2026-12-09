@@ -91,7 +91,9 @@ Q1~Q3(연결이 흥미로운가, 고르고 싶은가, 질문이 생각을 끌어
 
 ### F. 다듬기 (검증 이후)
 - [x] 교차로 색을 구글 느낌의 원색에서 청록·보라·코랄·머스터드로 변경 (아티팩트, 서버 UI 모두)
-- [x] 포트폴리오용 README와 웹 페이지(`docs/index.html`, https://claude.ai/artifact/R5Ezd1Tac4RrRQYjKfRAqJ)
+- [x] 포트폴리오용 README와 웹 페이지(`docs/index.html`)
+- [x] 저장소 공개, GitHub Pages: https://bomigrace-byte.github.io/crossroads-of-thought/ (2026-12-09)
+- [ ] claude.ai 아티팩트 공유 설정 (제품, 소개 페이지)
 - [ ] 웹 UI 모바일 화면 점검
 - [ ] 오래 기다릴 때 진행 상황 보여주기 (스트리밍 등)
 - [ ] 사고지도 노드가 많아졌을 때의 배치

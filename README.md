@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ"><img alt="직접 걸어보기" src="https://img.shields.io/badge/%EC%A7%81%EC%A0%91%20%EA%B1%B8%EC%96%B4%EB%B3%B4%EA%B8%B0-claude.ai-14877f?style=for-the-badge"></a>
-  <a href="https://claude.ai/artifact/R5Ezd1Tac4RrRQYjKfRAqJ"><img alt="프로젝트 소개 페이지" src="https://img.shields.io/badge/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%86%8C%EA%B0%9C-web-7559c2?style=for-the-badge"></a>
+  <a href="https://bomigrace-byte.github.io/crossroads-of-thought/"><img alt="프로젝트 소개 페이지" src="https://img.shields.io/badge/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%86%8C%EA%B0%9C-GitHub%20Pages-7559c2?style=for-the-badge"></a>
   <img alt="Claude" src="https://img.shields.io/badge/Claude-Opus%205.5-e2635b?style=for-the-badge">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI%20%C2%B7%20SQLite-d29b1c?style=for-the-badge">
 </p>
@@ -302,7 +302,7 @@ tests/              테스트 (Claude API 대신 각본대로 답하는 가짜 �
 <p align="center">
   <b>좋은 답보다 좋은 연결을.<br>좋은 연결보다, 당신이 새로 갖게 될 생각 하나를.</b>
   <br><br>
-  <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">직접 걸어보기</a> · <a href="https://claude.ai/artifact/R5Ezd1Tac4RrRQYjKfRAqJ">프로젝트 소개 페이지</a> · <a href="#top">맨 위로</a>
+  <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">직접 걸어보기</a> · <a href="https://bomigrace-byte.github.io/crossroads-of-thought/">프로젝트 소개 페이지</a> · <a href="#top">맨 위로</a>
   <br><br>
   <sub>생각의 교차로 · Crossroads of Thought · Claude와 함께 설계하고 만들었습니다.</sub>
 </p>
