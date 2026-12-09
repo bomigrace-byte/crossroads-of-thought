@@ -260,6 +260,9 @@ python scripts/sync_artifact_prompt.py
 
 <br>
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/bomigrace-byte/crossroads-of-thought)
+
+- 위 버튼을 누르고 GitHub로 로그인한 뒤 `GEMINI_API_KEY`만 넣으면 배포됩니다.
 - `Dockerfile`과 `render.yaml`(Render 블루프린트)이 들어 있습니다.
 - 환경 변수: `GEMINI_API_KEY`(필수), `CROSSROADS_ADMIN_TOKEN`(평가 모아보기용), `CROSSROADS_DB`(기본 `/data/crossroads.db`)
 - 로그인 없이 브라우저마다 익명 ID 쿠키로 사용자를 나눕니다. 각자의 기록·사고지도·평가는 서로 보이지 않습니다.
