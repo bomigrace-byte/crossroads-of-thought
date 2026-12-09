@@ -17,7 +17,7 @@ from .db import Store
 
 ROOT = Path(__file__).resolve().parent.parent
 STATUS = {"empty_input": 400, "bad_index": 400, "bad_answer": 400, "empty_answer": 400, "not_ready": 409,
-          "not_found": 404, "rate_limited": 429, "refusal": 422, "auth": 503, "connection": 503}
+          "not_found": 404, "provider_mismatch": 409, "rate_limited": 429, "refusal": 422, "auth": 503, "connection": 503}
 
 app = FastAPI(title="생각의 교차로")
 store = Store(os.environ.get("CROSSROADS_DB", ROOT / "crossroads.db"))

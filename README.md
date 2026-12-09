@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ"><img alt="직접 걸어보기" src="https://img.shields.io/badge/%EC%A7%81%EC%A0%91%20%EA%B1%B8%EC%96%B4%EB%B3%B4%EA%B8%B0-claude.ai-14877f?style=for-the-badge"></a>
   <a href="https://bomigrace-byte.github.io/crossroads-of-thought/"><img alt="프로젝트 소개 페이지" src="https://img.shields.io/badge/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%86%8C%EA%B0%9C-GitHub%20Pages-7559c2?style=for-the-badge"></a>
-  <img alt="Claude" src="https://img.shields.io/badge/Claude-Opus%205.5-e2635b?style=for-the-badge">
+  <img alt="Claude · Gemini" src="https://img.shields.io/badge/LLM-Claude%20%C2%B7%20Gemini-e2635b?style=for-the-badge">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI%20%C2%B7%20SQLite-d29b1c?style=for-the-badge">
 </p>
 
@@ -196,7 +196,11 @@ Claude API의 도구 사용으로 Core Loop를 운영합니다.
 
 - `present_*` 도구는 strict 스키마를 씁니다. 개수·순서·중복·길이·문장 수는 코드가 한 번 더 확인하고, 틀리면 에이전트에게 돌려보내 스스로 고치게 합니다. 사용자는 깨진 응답을 보지 않습니다.
 - 탐색 세션 하나가 Claude와의 대화 하나입니다. 대화 기록은 append-only로 저장하고, 실패한 단계는 저장하지 않아 같은 요청으로 다시 시도할 수 있습니다.
-- 모델은 `claude-opus-5-5`이고, adaptive thinking에 effort는 `medium`입니다(`CROSSROADS_MODEL`, `CROSSROADS_EFFORT`로 변경). 서버 측 refusal fallback도 켜 두었습니다.
+- **모델 공급자를 고를 수 있습니다.** Claude와 Gemini 중 하나를 쓰고, 공급자별 차이는 `crossroads/llm.py`가 맡습니다. 에이전트 루프, 도구, 검증, 저장은 그대로입니다.
+  - Claude: `claude-opus-5-5`, adaptive thinking, effort `medium` (`CROSSROADS_MODEL`, `CROSSROADS_EFFORT`), 서버 측 refusal fallback
+  - Gemini: `GEMINI_MODEL`(기본 `gemini-2.5-flash`), 함수 호출, thought_signature를 그대로 되돌려 보냄 (`GEMINI_THINKING_LEVEL`로 생각 수준 지정 가능)
+  - `CROSSROADS_PROVIDER=anthropic|gemini`. 비워 두면 `GEMINI_API_KEY`가 있을 때 Gemini, 아니면 Claude
+  - 탐색 세션은 시작한 공급자로만 이어갑니다.
 
 <br>
 
@@ -207,7 +211,16 @@ Claude API의 도구 사용으로 Core Loop를 운영합니다.
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-ant auth login   # 또는 export ANTHROPIC_API_KEY=...
+```
+
+모델 공급자의 키를 하나 준비합니다.
+
+```bash
+export GEMINI_API_KEY=...   # Gemini: https://aistudio.google.com/apikey 에서 무료 발급
+```
+
+```bash
+ant auth login   # Claude: 또는 export ANTHROPIC_API_KEY=...
 ```
 
 웹 UI는 아래 명령으로 띄우고 http://127.0.0.1:8000 에서 엽니다. 기록은 `crossroads.db`에 저장되며, `CROSSROADS_DB`로 경로를 바꿀 수 있습니다.
@@ -266,7 +279,8 @@ python scripts/sync_artifact_prompt.py
 crossroads/
   prompts.py   연결·질문 원칙(PRINCIPLES)과 에이전트 시스템 프롬프트
   tools.py     에이전트 도구 정의와 입력 검증
-  agent.py     에이전트 루프
+  agent.py     에이전트 루프 (공급자와 무관)
+  llm.py       모델 공급자 층: Claude, Gemini
   db.py        SQLite: 세션, Concept, Connection, Thought Trail
   api.py       FastAPI 서버
   cli.py       터미널에서 한 바퀴 돌려보기
