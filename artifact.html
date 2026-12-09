@@ -198,7 +198,9 @@ const local={kind:'local',async list(){return LS.get('cx-trails')||[]},async sav
 const RATE_C=[['new','생각 못 한 연결'],['flat','뻔하다'],['forced','억지스럽다']];
 const RATE_Q=[['think','생각해보고 싶다'],['vague','막연하다'],['meh','와닿지 않는다']];
 let fbCol=null,fbMark=null;const fbChain={};
-const rateFail=e=>{$('#foot').textContent=`평가를 저장하지 못했어요 (${(e&&e.code)||'unknown'}). 이 문구를 Claude에게 알려주세요.`};
+// 쓰기가 거절되면(보기 권한) 기록과 평가를 이 브라우저 저장으로 바꾼다
+function toLocal(){store=local;fbCol=null;fbMark=null;$('#foot').textContent='이 화면에서는 기록이 이 브라우저에만 저장돼요.'}
+const rateFail=e=>{if(e&&e.code==='invalid_argument'){toLocal();return}$('#foot').textContent=`평가를 저장하지 못했어요 (${(e&&e.code)||'unknown'}). 이 문구를 Claude에게 알려주세요.`};
 function rateWrite(id,body){
  if(!fbCol){const a=LS.get('cx-feedback')||{};body?a[id]=body:delete a[id];LS.set('cx-feedback',a);$('#foot').textContent='이 화면에서는 평가가 이 브라우저에만 저장돼요.';return}
  if(fbMark){const m=fbMark;fbMark=null;m.set({last_seen:Date.now()}).catch(rateFail)} // 평가한 사람 목록용 표시 (방문당 한 번)
@@ -220,7 +222,9 @@ async function initStore(){
  try{
   const [db,user]=await Promise.all([use('db'),use('user')]);
   const uid=db&&user?await user.id():null;
-  if(uid){const col=db.collection('data/users/'+uid);
+  // 공개 링크로 온 '보기' 권한 방문자는 저장소에 쓸 수 없다: 처음부터 이 브라우저에 저장한다
+  const canWrite=uid?await user.can('data.write'):null;
+  if(uid&&canWrite!==false){const col=db.collection('data/users/'+uid);
    fbCol=db.collection('feedback/'+uid+'/items');fbMark=db.doc('feedback/'+uid);
    store={kind:'db',async list(){const s=await col.orderBy('created_at','desc').limit(500).get();return s.docs.map(d=>d.data())},async save(t){await col.doc(t.id).set(t)},async remove(id){await col.doc(id).delete()}};}
  }catch(e){}
@@ -387,7 +391,9 @@ async function saveTrail(){
   chosen:{type:k.type,concept:norm(k.concept),relation:k.relation||'',hook:k.hook,reason:k.reason||''},
   explanation:x.explanation,fact_note:x.fact_note||'',question:x.question,options:x.options,answer:cur.answer||'',free:norm(cur.free),related:x.related||[],demo:!!cur.demo};
  b.disabled=true;b.textContent='저장하는 중…';
- try{await store.save(t)}catch(e){b.disabled=false;b.textContent='다시 저장하기';$('#saveMsg').textContent='저장하지 못했어요. 쓴 내용은 이 화면과 이 브라우저에 남아 있어요.';return}
+ try{await store.save(t)}catch(e){
+  if(store.kind==='db'&&e&&e.code==='invalid_argument'){toLocal();try{await store.save(t);trails.unshift(t);cur=null;saveDraft();renderResult(t,true);show('result');return}catch(e2){}}
+  b.disabled=false;b.textContent='다시 저장하기';$('#saveMsg').textContent='저장하지 못했어요. 쓴 내용은 이 화면과 이 브라우저에 남아 있어요.';return}
  trails.unshift(t);cur=null;saveDraft();renderResult(t,true);show('result');
 }
 
