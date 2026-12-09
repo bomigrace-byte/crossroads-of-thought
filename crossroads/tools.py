@@ -136,6 +136,9 @@ def validate_exploration(data: dict) -> dict:
     explanation = _text(data.get("explanation"), "explanation", 900)
     if _sentences(explanation) > 6:
         raise ToolInputError(f"explanation이 {_sentences(explanation)}문장이에요. 6문장 이하로 줄여 주세요.")
+    last = re.split(r"(?<=[.?!])\s+", explanation)[-1]
+    if re.match(r"(결국|결론적으로|요컨대|즉,|따라서)", last):
+        raise ToolInputError("explanation의 마지막 문장이 결론을 내리고 있어요. 답을 정하지 말고, 두 개념이 갈리는 지점이나 함께 생각해볼 이유로 끝내 주세요.")
     return {
         "explanation": explanation,
         "fact_note": " ".join((data.get("fact_note") or "").split()),

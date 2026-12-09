@@ -34,6 +34,7 @@ def _llm_error(e: LLMError, label: str) -> AgentError:
     msg = {
         "rate_limited": "잠깐 요청이 많았어요. 조금 뒤에 다시 시도해 주세요.",
         "busy": f"지금 {label} 쪽이 붐벼요. 조금 뒤에 다시 시도해 주세요.",
+        "quota_daily": f"오늘 쓸 수 있는 {label} 무료 사용량을 다 썼어요. 내일 다시 시도해 주세요.",
         "auth": f"{label} API 인증 정보가 없어요. 서버 설정을 확인해 주세요.",
         "connection": f"{label}에 연결하지 못했어요. 네트워크를 확인해 주세요.",
     }.get(e.code, "연결을 만드는 중에 문제가 생겼어요. 다시 시도해 주세요.")

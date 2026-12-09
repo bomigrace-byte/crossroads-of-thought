@@ -138,3 +138,16 @@ def test_gemini_invalid_relation_goes_back(store):
     agent, fake = agent_with(store, [gresp(present(bad, "x")), gresp(present())])
     agent.start("욕망")
     assert "relation" in fake.calls[1][-1]["parts"][0]["function_response"]["response"]["error"]
+
+
+def test_gemini_daily_quota_message(store):
+    from google.genai import errors
+
+    class Out(FakeGenai):
+        def _gen(self, model, contents, config):
+            raise errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                "message": "Generate content requests per day limit exceeded on Free Tier."}})
+
+    with pytest.raises(AgentError) as e:
+        CrossroadsAgent(store, backend=GeminiBackend(Out([]))).start("욕망")
+    assert e.value.code == "quota_daily" and "내일" in str(e.value)

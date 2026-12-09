@@ -182,6 +182,8 @@ class GeminiBackend:
                     continue
                 log.warning("Gemini API 오류 %s: %s", code, getattr(e, "message", e))
                 kind = {429: "rate_limited", 503: "busy", 401: "auth", 403: "auth"}.get(code, "api_error")
+                if code == 429 and "per day" in str(getattr(e, "message", "") or e):
+                    kind = "quota_daily"  # 무료 등급의 하루 요청 한도
                 raise LLMError(kind, self.name) from e
             except Exception as e:  # 네트워크 계층 오류 (httpx 등)
                 log.warning("Gemini 연결 오류: %r", e)

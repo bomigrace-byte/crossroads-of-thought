@@ -199,3 +199,14 @@ def test_feedback_round_trip(store, monkeypatch):
     summary = c.get("/api/feedback/summary").json()
     assert {(s["kind"], s["type"]): s["counts"] for s in summary} == {
         ("connection", "unexpected"): {"new": 1}, ("question", "contrast"): {"think": 1}}
+
+
+def test_concluding_explanation_is_returned_to_agent(store):
+    concl = dict(EXPLORE, explanation="두 개념은 층위가 다르다. 물건을 줄여도 마음은 남는다. 결국 만족은 태도에서 생겨난다.")
+    fake = FakeClient([msg(present()), msg(tool("present_exploration", concl, "t3")),
+                       msg(tool("present_exploration", EXPLORE, "t4"))])
+    agent = CrossroadsAgent(store, fake)
+    sid = agent.start("욕망")["session_id"]
+    agent.choose(sid, 0)
+    err = fake.calls[2][-1]["content"][0]
+    assert err["is_error"] and "결론" in err["content"]
