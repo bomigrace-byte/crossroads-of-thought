@@ -1,25 +1,29 @@
-# 생각의 교차로 · Crossroads of Thought
+<a name="top"></a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png">
+  <img alt="생각의 교차로 — 하나의 생각에서 네 갈래 길로. '욕망'에서 결핍, 도파민 보상, 필요와 욕구, 알고리즘 추천으로 이어지는 교차로" src="docs/assets/hero-light.png">
+</picture>
 
-> **하나의 생각에서 네 갈래 길로.**
-> 생각의 교차로는 답을 주는 서비스가 아닙니다. 지금 떠오른 생각 하나를 서로 다른 분야의 개념과 이어 보고, 그 교차점에서 스스로 생각해볼 질문 하나를 건넵니다. 남는 것은 AI의 설명이 아니라, 당신이 새로 갖게 된 생각입니다.
+<p align="center">
+  <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ"><img alt="직접 걸어보기" src="https://img.shields.io/badge/%EC%A7%81%EC%A0%91%20%EA%B1%B8%EC%96%B4%EB%B3%B4%EA%B8%B0-claude.ai-14877f?style=for-the-badge"></a>
+  <a href="https://claude.ai/artifact/R5Ezd1Tac4RrRQYjKfRAqJ"><img alt="프로젝트 소개 페이지" src="https://img.shields.io/badge/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%86%8C%EA%B0%9C-web-7559c2?style=for-the-badge"></a>
+  <img alt="Claude" src="https://img.shields.io/badge/Claude-Opus%205.5-e2635b?style=for-the-badge">
+  <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI%20%C2%B7%20SQLite-d29b1c?style=for-the-badge">
+</p>
 
-**[웹 페이지로 보기](https://claude.ai/artifact/R5Ezd1Tac4RrRQYjKfRAqJ)** · **[직접 걸어보기 (claude.ai)](https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ)** · [웹 페이지 소스](docs/index.html)
+<p align="center">
+  <a href="#story">이야기</a> &nbsp;·&nbsp;
+  <a href="#beliefs">생각의 확장</a> &nbsp;·&nbsp;
+  <a href="#experience">경험</a> &nbsp;·&nbsp;
+  <a href="#process">다듬은 과정</a> &nbsp;·&nbsp;
+  <a href="#build">구조</a> &nbsp;·&nbsp;
+  <a href="#start">시작하기</a> &nbsp;·&nbsp;
+  <a href="#next">다음 길</a>
+</p>
 
-```text
-                결핍
-          "채워지면 욕망은 정말 사라질까?"
-                  │
- 필요와 욕구 ──── 욕망 ──── 도파민 보상
-"꼭 필요해서     │      "원하는 순간이 얻은 순간보다
- 사는 걸까?"     │       더 짜릿한 이유는?"
-                  │
-            알고리즘 추천
-      "내가 원하는 것은 정말 내가 고른 걸까?"
-```
+<br>
 
-<sub>실제 탐색 기록에서 가져온 교차로입니다. '욕망'이라는 한 단어에서 네 갈래 길이 났습니다.</sub>
-
----
+<a name="story"></a>
 
 ## 이야기 — 정보는 넘치는데, 생각은 자라지 않는다
 
@@ -30,41 +34,91 @@
 - 관련 없어 보이던 두 개념 사이의 관계를 발견하는 일
 - 익숙한 생각을 낯선 각도에서 다시 보는 일
 
-그래서 많이 읽고 많이 보지만, 그것이 자기 생각으로 자라지 못하고 소비에서 끝납니다. 생각의 교차로는 이 지점에서 출발했습니다. 이 서비스가 만들고 싶은 경험은 두 문장이 전부입니다.
+그래서 많이 읽고 많이 보지만, 그것이 자기 생각으로 자라지 못하고 소비에서 끝납니다. **생각의 교차로**는 이 지점에서 출발했습니다. 답을 주는 대신 지금 떠오른 생각 하나를 서로 다른 분야의 개념과 이어 보고, 그 교차점에서 스스로 생각해볼 질문 하나를 건넵니다.
 
-> "그 둘을 이렇게 연결할 수도 있구나."
-> "이 질문은 한 번 생각해볼 만한데?"
+<p align="center">
+  <b>“그 둘을 이렇게 연결할 수도 있구나.”</b><br>
+  <b>“이 질문은 한 번 생각해볼 만한데?”</b><br>
+  <sub>이 서비스가 만들고 싶은 경험은 이 두 문장이 전부입니다.</sub>
+</p>
+
+<br>
+
+<a name="beliefs"></a>
 
 ## 생각의 확장에 대하여 — 생각은 교차로에서 자란다
 
-**새로운 생각은 대개 새로운 정보가 아니라 새로운 연결이다.**
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**🟢 새로운 생각은 대개 새로운 정보가 아니라 새로운 연결이다**
+
 욕망을 더 많이 안다고 욕망이 다르게 보이지는 않습니다. 욕망 옆에 '알고리즘 추천'을 세워 두는 순간, 이미 알던 것이 낯설어집니다. 생각이 넓어지는 순간은 두 길이 만나는 자리에 있습니다.
 
-**AI는 결론을 내리는 대신 길을 내야 한다.**
+</td>
+<td width="50%" valign="top">
+
+**🟣 AI는 결론을 내리는 대신 길을 내야 한다**
+
 AI가 정답을 말하면 생각은 거기서 멈춥니다. 이 서비스의 AI는 답변을 만들지 않고 사고 경로를 만듭니다. 설명보다 연결을, 결론보다 질문을 먼저 내놓고, 사용자의 생각을 무조건 긍정하지도 않습니다.
 
-**좋은 질문은 정답보다 오래 남는다.**
-"삶의 의미는 무엇일까?"는 너무 커서 아무 데도 닿지 않습니다. "욕망을 줄이는 것과 목표를 포기하는 것은 어떻게 다를까?"는 오늘의 내 선택으로 돌아옵니다. 좋은 질문은 두 개념의 긴장을 드러내고, 내 경험에 닿고, 정답이 하나가 아닙니다.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-**깊게 생각할 수 있지만, 길게 써야 하는 것은 아니다.**
+**🔴 좋은 질문은 정답보다 오래 남는다**
+
+"삶의 의미는 무엇일까?"는 너무 커서 아무 데도 닿지 않습니다. "욕망을 줄이는 것과 목표를 포기하는 것은 어떻게 다를까?"는 오늘의 내 선택으로 돌아옵니다. 좋은 질문은 긴장을 드러내고, 내 경험에 닿고, 정답이 하나가 아닙니다.
+
+</td>
+<td width="50%" valign="top">
+
+**🟡 깊게 생각할 수 있지만, 길게 써야 하는 것은 아니다**
+
 생각을 기록하는 도구는 흔히 긴 글쓰기를 요구합니다. 여기서는 선택지 하나를 고르는 것으로 충분하고, 더 하고 싶을 때만 한 줄을 남깁니다. 깊이는 허락하되, 글쓰기를 입장료로 받지 않습니다.
 
-**최종 결과물은 AI의 답이 아니라 사용자의 새 생각이다.**
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center">
+
+**⚫ 최종 결과물은 AI의 답이 아니라 사용자의 새 생각이다**<br>
 탐색은 Thought Trail로 남고, 쌓인 길은 사고지도가 됩니다. 시간이 지나면 예전의 생각과 오늘의 생각이 다시 만나는 개인의 사고 지형이 됩니다.
+
+</td>
+</tr>
+</table>
+
+<br>
+
+<a name="experience"></a>
 
 ## 경험 — 한 번의 탐색은 다섯 걸음이다
 
-| | 걸음 | 하는 일 |
-|---|---|---|
-| 1 | 생각 입력 | 개념, 인물, 책, 문장, 고민 무엇이든 입력창 하나에 넣습니다. 유형을 고르지 않습니다. |
-| 2 | 네 갈래 길 | 직접 · 다른 분야 · 대비 · 예상 밖, 성격이 다른 연결 4개가 나옵니다. |
-| 3 | 한 길 걷기 | 3~6문장의 짧은 설명을 보여주고, 사실과 해석의 경계를 구분합니다. |
-| 4 | 질문 하나 | 선택형으로 답하고, 원할 때만 한 줄을 더합니다. |
-| 5 | 지도에 남기기 | Thought Trail로 저장하고, 사고지도의 점에서 다시 출발합니다. |
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/screen-home.png" alt="홈: 생각 입력"><br><b>① 생각 입력</b><br><sub>개념, 인물, 책, 문장, 고민 무엇이든 입력창 하나에. 유형은 고르지 않습니다.</sub></td>
+<td width="50%" valign="top"><img src="docs/assets/screen-crossroads.png" alt="교차로: 연결 4개"><br><b>② 네 갈래 길</b><br><sub>직접 · 다른 분야 · 대비 · 예상 밖, 성격이 다른 연결 4개.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/screen-explore.png" alt="탐색: 설명과 질문"><br><b>③ 한 길 걷기 · ④ 질문 하나</b><br><sub>3~6문장의 설명과 사실·해석의 경계, 그리고 선택형으로 답하는 질문 하나.</sub></td>
+<td width="50%" valign="top"><img src="docs/assets/screen-map.png" alt="사고지도"><br><b>⑤ 지도에 남기기</b><br><sub>Thought Trail로 저장하고, 사고지도의 점에서 다시 출발합니다.</sub></td>
+</tr>
+</table>
 
-- **연결이 네 개인 이유:** 선택지가 너무 많으면 고르지 않게 됩니다. 네 개는 서로 다른 성격을 하나씩 담기에 충분하고, 한눈에 비교하기에 적당합니다.
-- **질문이 하나인 이유:** 질문이 여러 개면 퀴즈가 됩니다. 하나여야 그 질문 앞에 머물게 됩니다.
-- **단순 연상을 연결로 치지 않는 이유:** 행복 → 웃음, 책 → 독서는 아무것도 새로 보여주지 않습니다. 모든 연결에는 공통점, 대비, 구조적 유사성, 가치 충돌 같은 설명 가능한 근거가 있어야 합니다.
+<sub>화면의 연결과 질문은 실제 탐색 기록에서 가져왔습니다.</sub>
+
+| 왜 이렇게 만들었나 | |
+|---|---|
+| **연결은 네 개** | 선택지가 너무 많으면 고르지 않게 됩니다. 네 개는 서로 다른 성격을 하나씩 담기에 충분하고, 한눈에 비교하기에 적당합니다. |
+| **질문은 하나** | 질문이 여러 개면 퀴즈가 됩니다. 하나여야 그 질문 앞에 머물게 됩니다. |
+| **단순 연상은 연결이 아니다** | 행복 → 웃음, 책 → 독서는 아무것도 새로 보여주지 않습니다. 모든 연결에는 공통점, 대비, 구조적 유사성, 가치 충돌 같은 설명 가능한 근거가 있어야 합니다. |
+
+<br>
+
+<a name="process"></a>
 
 ## 다듬은 과정 — '안정적인 연결'은 뻔했다
 
@@ -75,18 +129,18 @@ AI가 정답을 말하면 생각은 거기서 멈춥니다. 이 서비스의 AI�
 
 처음 설계는 PRD대로 **안정적인 연결 60 : 예상 밖 연결 40**이었습니다. 직접 써보니 결과는 반대였습니다.
 
-| 연결 유형 | '생각 못 한 연결' 비율 |
-|---|---|
-| 직접 연결 | 3/6 |
-| 다른 분야 | 3/6 |
-| 대비·긴장 | 2/6 |
-| 예상 밖 | **5/6** |
+| 연결 유형 | '생각 못 한 연결' 비율 | |
+|---|---|---:|
+| 🟢 직접 연결 | `██████████░░░░░░░░░░` | 3/6 |
+| 🟣 다른 분야 | `██████████░░░░░░░░░░` | 3/6 |
+| 🔴 대비·긴장 | `███████░░░░░░░░░░░░░` | 2/6 |
+| 🟡 예상 밖 | `█████████████████░░░` | **5/6** |
 
 <sub>사용자 평가 연결 24건 기준 (3회, 2026년 12월). '억지스럽다'는 0건.</sub>
 
 뻔하다는 평가를 받은 연결은 거의 모두 그 주제를 들으면 누구나 먼저 떠올리는 개념이었습니다. 쾌락 적응, 한계효용, 확증 편향, 반향실. 틀린 연결이 아니라 너무 맞는 연결이었습니다. 반면 '내비 맹신', '새 앱 설정', '경보 시스템'처럼 일상의 장면에서 같은 구조를 찾은 연결은 꾸준히 생각 못 한 연결로 남았습니다.
 
-> 사람을 멈춰 세우는 것은 정확한 연결이 아니라, 정확하면서도 예상하지 못한 연결이었다.
+<p align="center"><b>사람을 멈춰 세우는 것은 정확한 연결이 아니라,<br>정확하면서도 예상하지 못한 연결이었다.</b></p>
 
 | 프롬프트 버전 | 바꾼 것 |
 |---|---|
@@ -97,19 +151,44 @@ AI가 정답을 말하면 생각은 거기서 멈춥니다. 이 서비스의 AI�
 
 <sub>마지막 버전은 Claude의 자체 평가([기록](docs/eval/2026-12-06-self-eval.md))까지만 거쳤습니다. 생성과 채점을 같은 모델이 해서 점수가 후하게 나올 수 있어, 다음 사용자 평가로 확인할 예정입니다. 전체 결정과 근거는 [task.md](task.md)에 있습니다.</sub>
 
+<br>
+
+<a name="build"></a>
+
 ## 구조 — 검증은 가볍게, 운영은 단단하게
 
 같은 연결 원칙을 두 그릇에 담았습니다. 원칙 텍스트는 한 곳(`crossroads/prompts.py`의 `PRINCIPLES`)에만 있고, 스크립트 하나로 두 버전에 똑같이 반영됩니다.
 
-| | 검증용 · claude.ai 아티팩트 | 운영용 · Python 에이전트 |
-|---|---|---|
-| 역할 | API 비용 없이 연결·질문 품질을 검증 | Claude API의 도구 사용으로 Core Loop를 운영 |
-| 형태 | 단일 HTML 페이지 (`artifact.html`) | FastAPI + SQLite + 웹 UI (`crossroads/`, `static/`) |
-| 특징 | 보는 사람의 claude.ai 계정으로 Claude 호출, 카드·질문 평가와 프롬프트 버전 기록 | Concept과 Connection을 나눠 저장, 저장은 AI를 거치지 않는 코드 경로 |
+<table>
+<tr>
+<td width="50%" valign="top">
 
-### 에이전트
+**🟣 검증용 · claude.ai 아티팩트**
 
-| 도구 | 하는 일 |
+API 비용 없이 연결·질문 품질을 검증합니다.
+
+- 단일 HTML 페이지 (`artifact.html`)
+- 보는 사람의 claude.ai 계정으로 Claude 호출
+- 카드·질문 평가 버튼과 프롬프트 버전 기록
+- 각자의 기록은 본인 계정에만 저장
+
+</td>
+<td width="50%" valign="top">
+
+**🟢 운영용 · Python 에이전트**
+
+Claude API의 도구 사용으로 Core Loop를 운영합니다.
+
+- FastAPI + SQLite + 웹 UI (`crossroads/`, `static/`)
+- Concept과 Connection을 나눠 저장해 사고지도와 개인화에 대비
+- 저장은 AI를 거치지 않는 코드 경로라 응답을 잃지 않음
+- 테스트는 가짜 클라이언트로, API 키 없이 실행
+
+</td>
+</tr>
+</table>
+
+| 에이전트 도구 | 하는 일 |
 |---|---|
 | `lookup_thought_map` | 사용자가 그 개념에서 예전에 걸었던 길과 남긴 생각을 조회합니다. 에이전트가 필요할 때 스스로 불러 이미 간 길을 피합니다. |
 | `present_connections` | 연결 4개를 화면에 냅니다. |
@@ -119,37 +198,11 @@ AI가 정답을 말하면 생각은 거기서 멈춥니다. 이 서비스의 AI�
 - 탐색 세션 하나가 Claude와의 대화 하나입니다. 대화 기록은 append-only로 저장하고, 실패한 단계는 저장하지 않아 같은 요청으로 다시 시도할 수 있습니다.
 - 모델은 `claude-opus-5-5`이고, adaptive thinking에 effort는 `medium`입니다(`CROSSROADS_MODEL`, `CROSSROADS_EFFORT`로 변경). 서버 측 refusal fallback도 켜 두었습니다.
 
-### API
+<br>
 
-| 메서드 | 경로 | |
-|---|---|---|
-| POST | `/api/sessions` `{text}` | 새 생각 → 연결 4개 |
-| POST | `/api/sessions/{id}/more` | 이번 세션에서 나온 것과 겹치지 않는 연결 4개 |
-| POST | `/api/sessions/{id}/choose` `{index}` | 고른 연결의 설명과 질문 |
-| POST | `/api/sessions/{id}/save` `{answer, free}` | Thought Trail 저장 |
-| GET / DELETE | `/api/trails`, `/api/trails/{id}` | 저장된 기록 |
-| GET | `/api/map` | 사고지도 (노드, 엣지) |
+<a name="start"></a>
 
-### 파일
-
-```text
-crossroads/
-  prompts.py   연결·질문 원칙(PRINCIPLES)과 에이전트 시스템 프롬프트
-  tools.py     에이전트 도구 정의와 입력 검증
-  agent.py     에이전트 루프
-  db.py        SQLite: 세션, Concept, Connection, Thought Trail
-  api.py       FastAPI 서버
-  cli.py       터미널에서 한 바퀴 돌려보기
-static/index.html   서버용 웹 UI
-artifact.html       claude.ai 아티팩트 버전 (품질 검증용)
-scripts/sync_artifact_prompt.py   PRINCIPLES를 아티팩트에 반영
-docs/index.html     이 README의 웹 페이지 버전
-docs/eval/          평가 기록
-task.md             할 일, 결정, 프롬프트 수정 기록
-tests/              테스트 (Claude API 대신 각본대로 답하는 가짜 클라이언트 사용)
-```
-
-## 실행
+## 시작하기
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
@@ -163,7 +216,12 @@ ant auth login   # 또는 export ANTHROPIC_API_KEY=...
 uvicorn crossroads.api:app --reload
 ```
 
-터미널에서 바로 돌려볼 수도 있습니다.
+<details>
+<summary><b>터미널 실행 · 테스트 · 프롬프트 반영</b></summary>
+
+<br>
+
+터미널에서 바로 돌려볼 수 있습니다.
 
 ```bash
 python -m crossroads.cli 욕망
@@ -181,17 +239,70 @@ pytest -q
 python scripts/sync_artifact_prompt.py
 ```
 
+</details>
+
+<details>
+<summary><b>API</b></summary>
+
+<br>
+
+| 메서드 | 경로 | |
+|---|---|---|
+| POST | `/api/sessions` `{text}` | 새 생각 → 연결 4개 |
+| POST | `/api/sessions/{id}/more` | 이번 세션에서 나온 것과 겹치지 않는 연결 4개 |
+| POST | `/api/sessions/{id}/choose` `{index}` | 고른 연결의 설명과 질문 |
+| POST | `/api/sessions/{id}/save` `{answer, free}` | Thought Trail 저장 |
+| GET / DELETE | `/api/trails`, `/api/trails/{id}` | 저장된 기록 |
+| GET | `/api/map` | 사고지도 (노드, 엣지) |
+
+</details>
+
+<details>
+<summary><b>파일 구조</b></summary>
+
+<br>
+
+```text
+crossroads/
+  prompts.py   연결·질문 원칙(PRINCIPLES)과 에이전트 시스템 프롬프트
+  tools.py     에이전트 도구 정의와 입력 검증
+  agent.py     에이전트 루프
+  db.py        SQLite: 세션, Concept, Connection, Thought Trail
+  api.py       FastAPI 서버
+  cli.py       터미널에서 한 바퀴 돌려보기
+static/index.html   서버용 웹 UI
+artifact.html       claude.ai 아티팩트 버전 (품질 검증용)
+scripts/sync_artifact_prompt.py   PRINCIPLES를 아티팩트에 반영
+docs/index.html     이 README의 웹 페이지 버전
+docs/assets/        README 이미지
+docs/eval/          평가 기록
+task.md             할 일, 결정, 프롬프트 수정 기록
+tests/              테스트 (Claude API 대신 각본대로 답하는 가짜 클라이언트 사용)
+```
+
+</details>
+
+<br>
+
+<a name="next"></a>
+
 ## 다음 길 — 생각이 쌓이면, 생각끼리 만난다
 
-| 단계 | 내용 |
-|---|---|
-| Phase 2 | **개인 사고 네트워크.** "예전에 '욕망'과 '미니멀리즘'을 탐색했어요. 이번 '성공'과 이어볼까요?" |
-| Phase 3 | **생각 다시 만나기.** 오래전에 남긴 생각을 다시 꺼내 보여줍니다. |
-| Phase 4 | **생각 사이의 교차로.** 석 달 전의 '욕망'과 한 달 전의 '완벽주의' 사이에서 '충족되지 않는 기준'이라는 공통점을 찾아줍니다. |
-| Phase 5 | **지식 기반 확장.** 필요가 확인되면 신뢰할 수 있는 외부 자료를 연결합니다. |
+| 단계 | | |
+|---|---|---|
+| **Phase 2** | 개인 사고 네트워크 | "예전에 '욕망'과 '미니멀리즘'을 탐색했어요. 이번 '성공'과 이어볼까요?" |
+| **Phase 3** | 생각 다시 만나기 | 오래전에 남긴 생각을 다시 꺼내 보여줍니다. |
+| **Phase 4** | 생각 사이의 교차로 | 석 달 전의 '욕망'과 한 달 전의 '완벽주의' 사이에서 '충족되지 않는 기준'이라는 공통점을 찾아줍니다. |
+| **Phase 5** | 지식 기반 확장 | 필요가 확인되면 신뢰할 수 있는 외부 자료를 연결합니다. |
+
+<br>
 
 ---
 
-**좋은 답보다 좋은 연결을. 좋은 연결보다, 당신이 새로 갖게 될 생각 하나를.**
-
-<sub>생각의 교차로 · Crossroads of Thought · Claude와 함께 설계하고 만들었습니다.</sub>
+<p align="center">
+  <b>좋은 답보다 좋은 연결을.<br>좋은 연결보다, 당신이 새로 갖게 될 생각 하나를.</b>
+  <br><br>
+  <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">직접 걸어보기</a> · <a href="https://claude.ai/artifact/R5Ezd1Tac4RrRQYjKfRAqJ">프로젝트 소개 페이지</a> · <a href="#top">맨 위로</a>
+  <br><br>
+  <sub>생각의 교차로 · Crossroads of Thought · Claude와 함께 설계하고 만들었습니다.</sub>
+</p>
