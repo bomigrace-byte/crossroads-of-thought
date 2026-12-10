@@ -152,7 +152,10 @@ class GeminiBackend:
         self.models = [m.strip() for m in chain.split(",") if m.strip()]
         self.model = self.models[0]
         self._exhausted: dict[str, str] = {}  # 모델 → 한도를 다 쓴 날 (태평양 시간 기준 날짜)
+        # 한 요청이 너무 오래 걸리면 끊고 다음 모델로 넘어간다 (실측: 응답 없이 5분 멈춘 모델이 있었다)
+        self.timeout_ms = int(os.environ.get("GEMINI_TIMEOUT_MS", "40000"))
         cfg = dict(
+            http_options=types.HttpOptions(timeout=self.timeout_ms),
             system_instruction=prompts.SYSTEM_PROMPT,
             tools=[types.Tool(function_declarations=[
                 types.FunctionDeclaration(name=t["name"], description=t["description"],
@@ -162,7 +165,8 @@ class GeminiBackend:
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(mode="AUTO")),
         )
-        self.retries, self.backoff = 3, 2.0
+        # 붐비는 모델은 오래 붙잡지 않는다: 1번만 다시 해 보고 체인의 다음 모델로 넘긴다
+        self.retries, self.backoff = 1, 1.0
         level = os.environ.get("GEMINI_THINKING_LEVEL")  # 예: LOW, MEDIUM, HIGH (모델이 지원할 때만)
         if level:
             cfg["thinking_config"] = types.ThinkingConfig(thinking_level=level.upper())
@@ -215,17 +219,20 @@ class GeminiBackend:
             except E.APIError as e:
                 code = getattr(e, "code", 0)
                 # 500·503(요청 폭주 등)은 대개 잠깐이면 풀린다: 조금 기다렸다가 다시 시도
-                if code in (500, 503) and attempt < self.retries:
+                if code in (500, 502, 503, 504) and attempt < self.retries:
                     time.sleep(self.backoff * (2 ** attempt))
                     continue
                 log.warning("Gemini API 오류 %s: %s", code, getattr(e, "message", e))
-                kind = {429: "rate_limited", 503: "busy", 401: "auth", 403: "auth"}.get(code, "api_error")
+                kind = {429: "rate_limited", 500: "busy", 502: "busy", 503: "busy", 504: "busy",
+                        401: "auth", 403: "auth"}.get(code, "api_error")
                 if code == 429 and "per day" in str(getattr(e, "message", "") or e):
                     kind = "quota_daily"  # 무료 등급의 하루 요청 한도
                 raise LLMError(kind, self.name) from e
             except Exception as e:  # 네트워크 계층 오류 (httpx 등)
                 log.warning("Gemini 연결 오류: %r", e)
-                raise LLMError("connection", self.name) from e
+                # 시간 초과는 모델이 붐비는 것과 같게 본다 (다음 모델로 넘어갈 수 있게)
+                kind = "busy" if "timeout" in type(e).__name__.lower() or "timed out" in str(e).lower() else "connection"
+                raise LLMError(kind, self.name) from e
 
         if resp.prompt_feedback and resp.prompt_feedback.block_reason:
             return Reply(None, stop="refusal")

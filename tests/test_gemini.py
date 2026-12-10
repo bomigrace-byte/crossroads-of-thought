@@ -195,3 +195,20 @@ def test_gemini_busy_model_falls_through_for_this_exploration(store):
     assert fake.models_tried[-1] == "gemini-3.5-flash"
     agent.start("분노")  # 붐빔은 하루 제외가 아니라서 다음 탐색은 다시 3.8부터 시도한다
     assert "gemini-3.8-flash" in fake.models_tried[fake.models_tried.index("gemini-3.5-flash") + 1:]
+
+
+def test_gemini_timeout_falls_through_to_next_model(store):
+    import httpx2
+
+    class SlowFirst(FakeGenai):
+        def _gen(self, model, contents, config):
+            self.models_tried = getattr(self, "models_tried", []) + [model]
+            if model != "gemini-3.5-flash-lite":
+                raise httpx2.ReadTimeout("timed out")
+            return super()._gen(model, contents, config)
+
+    fake = SlowFirst([gresp(present())])
+    backend = GeminiBackend(fake)
+    assert backend.config.http_options.timeout == 40000
+    r = CrossroadsAgent(store, backend=backend).start("욕망")
+    assert len(r["connections"]) == 4 and fake.models_tried[-1] == "gemini-3.5-flash-lite"
