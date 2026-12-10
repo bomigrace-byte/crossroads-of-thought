@@ -177,9 +177,15 @@ class CrossroadsAgent:
             except LLMError as e:
                 # 새 탐색의 첫 요청에서 하루 한도에 걸리면, 아직 쓸 수 있는 다음 모델로 바꿔 다시 시도한다.
                 # (탐색 도중에는 바꾸지 않는다: 앞선 응답의 생각 서명이 다른 모델에서는 맞지 않을 수 있다)
-                if e.code == "quota_daily" and len(history) == 1 and self.llm.mark_exhausted(state.get("model", "")):
-                    state["model"] = self.llm.pick_model()
-                    continue
+                # 붐빔(busy)은 잠깐이라 그 모델을 오늘 제외하지는 않고, 이번 탐색만 다음 모델로 간다.
+                if e.code in ("quota_daily", "busy") and len(history) == 1:
+                    current = state.get("model", "")
+                    if e.code == "quota_daily":
+                        self.llm.mark_exhausted(current)
+                    nxt = self.llm.next_model(current)
+                    if nxt:
+                        state["model"] = nxt
+                        continue
                 raise _llm_error(e, self.llm.label) from e
             if reply.stop == "refusal":  # 이 단계는 저장하지 않는다
                 raise AgentError("이 생각으로는 연결을 만들 수 없었어요. 다른 표현으로 입력해 보세요.", "refusal")

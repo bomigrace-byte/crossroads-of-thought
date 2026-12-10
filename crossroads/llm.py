@@ -98,6 +98,9 @@ class AnthropicBackend:
     def mark_exhausted(self, model: str) -> bool:
         return False  # 대체 모델 없음
 
+    def next_model(self, model: str) -> str | None:
+        return None
+
     def call(self, history: list[dict], model: str | None = None) -> Reply:
         a = self._anthropic
         try:
@@ -189,6 +192,12 @@ class GeminiBackend:
             if self._exhausted.get(m) != today:
                 return m
         return self.models[0]
+
+    def next_model(self, model: str) -> str | None:
+        """체인에서 model 다음의, 오늘 한도가 남은 모델. 없으면 None."""
+        today = self._quota_day()
+        rest = self.models[self.models.index(model) + 1:] if model in self.models else self.models
+        return next((m for m in rest if self._exhausted.get(m) != today), None)
 
     def mark_exhausted(self, model: str) -> bool:
         """오늘 한도를 다 쓴 모델로 표시한다. 아직 쓸 수 있는 다른 모델이 있으면 True."""

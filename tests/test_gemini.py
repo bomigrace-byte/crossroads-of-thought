@@ -175,3 +175,23 @@ def test_gemini_falls_back_to_next_model_when_daily_quota_is_used_up(store):
     fake.script.append(gresp(present()))
     agent.start("분노")
     assert fake.models_tried[-1] == "gemini-3.5-flash"
+
+
+def test_gemini_busy_model_falls_through_for_this_exploration(store):
+    from google.genai import errors
+
+    class BusyFirst(FakeGenai):
+        def _gen(self, model, contents, config):
+            self.models_tried = getattr(self, "models_tried", []) + [model]
+            if model == "gemini-3.8-flash":
+                raise errors.ServerError(503, {"error": {"code": 503, "status": "UNAVAILABLE", "message": "high demand"}})
+            return super()._gen(model, contents, config)
+
+    fake = BusyFirst([gresp(present()), gresp(present())])
+    backend = GeminiBackend(fake)
+    backend.backoff = 0
+    agent = CrossroadsAgent(store, backend=backend)
+    agent.start("욕망")
+    assert fake.models_tried[-1] == "gemini-3.5-flash"
+    agent.start("분노")  # 붐빔은 하루 제외가 아니라서 다음 탐색은 다시 3.8부터 시도한다
+    assert "gemini-3.8-flash" in fake.models_tried[fake.models_tried.index("gemini-3.5-flash") + 1:]
