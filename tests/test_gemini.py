@@ -187,14 +187,18 @@ def test_gemini_busy_model_falls_through_for_this_exploration(store):
                 raise errors.ServerError(503, {"error": {"code": 503, "status": "UNAVAILABLE", "message": "high demand"}})
             return super()._gen(model, contents, config)
 
-    fake = BusyFirst([gresp(present()), gresp(present())])
+    fake = BusyFirst([gresp(present()), gresp(present()), gresp(present())])
     backend = GeminiBackend(fake)
     backend.backoff = 0
     agent = CrossroadsAgent(store, backend=backend)
     agent.start("욕망")
     assert fake.models_tried[-1] == "gemini-3.5-flash"
-    agent.start("분노")  # 붐빔은 하루 제외가 아니라서 다음 탐색은 다시 3.8부터 시도한다
-    assert "gemini-3.8-flash" in fake.models_tried[fake.models_tried.index("gemini-3.5-flash") + 1:]
+    agent.start("분노")  # 붐볐던 모델은 잠시 건너뛴다
+    assert fake.models_tried[-1] == "gemini-3.5-flash" and fake.models_tried.count("gemini-3.8-flash") == 2
+    backend._cooldown.clear()  # 쉬는 시간이 끝나면 다시 3.8부터 시도한다
+    fake.script.append(gresp(present()))
+    agent.start("슬픔")
+    assert fake.models_tried[-3:] == ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.5-flash"]
 
 
 def test_gemini_timeout_falls_through_to_next_model(store):

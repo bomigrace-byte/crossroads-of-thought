@@ -98,6 +98,9 @@ class AnthropicBackend:
     def mark_exhausted(self, model: str) -> bool:
         return False  # 대체 모델 없음
 
+    def cool_down(self, model: str) -> None:
+        pass
+
     def next_model(self, model: str) -> str | None:
         return None
 
@@ -152,6 +155,8 @@ class GeminiBackend:
         self.models = [m.strip() for m in chain.split(",") if m.strip()]
         self.model = self.models[0]
         self._exhausted: dict[str, str] = {}  # 모델 → 한도를 다 쓴 날 (태평양 시간 기준 날짜)
+        self._cooldown: dict[str, float] = {}  # 모델 → 이 시각까지 건너뜀 (붐비거나 시간 초과였던 모델)
+        self.cooldown_s = float(os.environ.get("GEMINI_COOLDOWN_S", "600"))
         # 한 요청이 너무 오래 걸리면 끊고 다음 모델로 넘어간다 (실측: 응답 없이 5분 멈춘 모델이 있었다)
         self.timeout_ms = int(os.environ.get("GEMINI_TIMEOUT_MS", "40000"))
         cfg = dict(
@@ -190,18 +195,25 @@ class GeminiBackend:
         # 무료 등급 하루 한도는 태평양 시간 자정에 초기화된다 (UTC-8 근사)
         return time.strftime("%Y-%m-%d", time.gmtime(time.time() - 8 * 3600))
 
+    def _usable(self, m: str) -> bool:
+        return self._exhausted.get(m) != self._quota_day() and self._cooldown.get(m, 0) <= time.time()
+
     def pick_model(self) -> str:
-        today = self._quota_day()
         for m in self.models:
-            if self._exhausted.get(m) != today:
+            if self._usable(m):
                 return m
-        return self.models[0]
+        # 모두 쉬는 중이면 한도가 남은 모델 중 첫 번째로 (붐빔은 금방 풀릴 수 있다)
+        today = self._quota_day()
+        return next((m for m in self.models if self._exhausted.get(m) != today), self.models[0])
+
+    def cool_down(self, model: str) -> None:
+        """붐비거나 시간 초과였던 모델을 잠시 건너뛰게 한다. 다음 사람이 같은 모델에서 기다리지 않게."""
+        self._cooldown[model] = time.time() + self.cooldown_s
 
     def next_model(self, model: str) -> str | None:
         """체인에서 model 다음의, 오늘 한도가 남은 모델. 없으면 None."""
-        today = self._quota_day()
         rest = self.models[self.models.index(model) + 1:] if model in self.models else self.models
-        return next((m for m in rest if self._exhausted.get(m) != today), None)
+        return next((m for m in rest if self._usable(m)), None)
 
     def mark_exhausted(self, model: str) -> bool:
         """오늘 한도를 다 쓴 모델로 표시한다. 아직 쓸 수 있는 다른 모델이 있으면 True."""
@@ -219,7 +231,8 @@ class GeminiBackend:
             except E.APIError as e:
                 code = getattr(e, "code", 0)
                 # 500·503(요청 폭주 등)은 대개 잠깐이면 풀린다: 조금 기다렸다가 다시 시도
-                if code in (500, 502, 503, 504) and attempt < self.retries:
+                # 금방 돌아온 거절(500·502·503)만 한 번 더 해 본다. 504는 이미 오래 기다린 뒤라 바로 넘긴다
+                if code in (500, 502, 503) and attempt < self.retries:
                     time.sleep(self.backoff * (2 ** attempt))
                     continue
                 log.warning("Gemini API 오류 %s: %s", code, getattr(e, "message", e))

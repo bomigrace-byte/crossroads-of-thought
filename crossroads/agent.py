@@ -182,6 +182,8 @@ class CrossroadsAgent:
                     current = state.get("model", "")
                     if e.code == "quota_daily":
                         self.llm.mark_exhausted(current)
+                    else:
+                        self.llm.cool_down(current)
                     nxt = self.llm.next_model(current)
                     if nxt:
                         state["model"] = nxt
