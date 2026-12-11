@@ -196,7 +196,7 @@ API 비용 없이 연결·질문 품질을 검증합니다. 보는 사람의 cla
 도구를 쓰는 에이전트가 Core Loop를 돌리는 서버입니다. [Render에 배포](https://crossroads-of-thought.onrender.com)해 누구나 로그인 없이 씁니다.
 
 - FastAPI + SQLite + 웹 UI (`crossroads/`, `static/`)
-- 모델은 Claude 또는 Gemini (지금 배포는 Gemini 무료 등급)
+- 모델은 Claude 또는 Gemini, 환경 변수 하나로 전환 (지금 배포는 Gemini 무료 등급)
 - 브라우저마다 익명 ID로 기록·사고지도·평가를 분리
 - 카드·질문 평가를 프롬프트 버전과 모델 이름과 함께 기록
 - Concept과 Connection을 나눠 저장해 사고지도와 개인화에 대비
@@ -248,6 +248,22 @@ ant auth login   # Claude: 또는 export ANTHROPIC_API_KEY=...
 uvicorn crossroads.api:app --reload
 ```
 
+### AI 모델 고르기 — Gemini 또는 Claude
+
+같은 에이전트가 두 모델로 돌아갑니다. 환경 변수 두 개로 바꿉니다.
+
+| | Gemini | Claude |
+|---|---|---|
+| 설정 | `CROSSROADS_PROVIDER=gemini`<br>`GEMINI_API_KEY=...` | `CROSSROADS_PROVIDER=anthropic`<br>`ANTHROPIC_API_KEY=...` |
+| 비용 | 무료 등급으로 시작 가능 | 유료 (Claude Console, $5부터) |
+| 기본 모델 | `gemini-3.8-flash` → 막히면 `3.5-flash` → `3.5-flash-lite` | `claude-opus-5-5`, effort `medium` |
+| 장점 | 비용 없이 바로 배포 | 무료 등급의 하루 20번 같은 한도에 묶이지 않음. 프롬프트를 다듬은 claude.ai 버전과 같은 모델 계열 |
+| 주의 | 무료 등급은 자주 붐비고, 입력이 Google 서비스 개선에 쓰일 수 있음 | 쓴 만큼 과금 |
+
+- Claude를 더 빠르고 저렴하게 쓰려면 `CROSSROADS_MODEL=claude-sonnet-5-5` 또는 `CROSSROADS_EFFORT=low`를 더합니다.
+- Render에서는 서비스의 **Environment** 탭에서 위 값을 바꾸고 저장하면 다시 배포됩니다. 탐색 기록은 그대로이고, 진행 중이던 탐색만 새로 시작하면 됩니다.
+- 첫 화면의 안내 문구도 고른 모델에 맞게 바뀝니다.
+
 <details>
 <summary><b>터미널 실행 · 테스트 · 프롬프트 반영</b></summary>
 
@@ -280,7 +296,7 @@ python scripts/sync_artifact_prompt.py
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/bomigrace-byte/crossroads-of-thought)
 
-- 위 버튼을 누르고 GitHub로 로그인한 뒤 `GEMINI_API_KEY`만 넣으면 배포됩니다.
+- 위 버튼을 누르고 GitHub로 로그인한 뒤 `GEMINI_API_KEY`만 넣으면 배포됩니다. Claude로 쓰려면 배포 뒤 위의 'AI 모델 고르기'대로 환경 변수를 바꿉니다.
 - `Dockerfile`과 `render.yaml`(Render 블루프린트)이 들어 있습니다.
 - 환경 변수: `GEMINI_API_KEY`(필수), `CROSSROADS_ADMIN_TOKEN`(평가 모아보기용), `CROSSROADS_DB`(기본 `/data/crossroads.db`)
 - 로그인 없이 브라우저마다 익명 ID 쿠키로 사용자를 나눕니다. 각자의 기록·사고지도·평가는 서로 보이지 않습니다.
