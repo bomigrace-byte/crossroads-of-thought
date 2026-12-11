@@ -5,11 +5,13 @@
 </picture>
 
 <p align="center">
-  <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ"><img alt="직접 걸어보기" src="https://img.shields.io/badge/%EC%A7%81%EC%A0%91%20%EA%B1%B8%EC%96%B4%EB%B3%B4%EA%B8%B0-claude.ai-14877f?style=for-the-badge"></a>
+  <a href="https://crossroads-of-thought.onrender.com"><img alt="직접 걸어보기" src="https://img.shields.io/badge/%EC%A7%81%EC%A0%91%20%EA%B1%B8%EC%96%B4%EB%B3%B4%EA%B8%B0-%EB%A1%9C%EA%B7%B8%EC%9D%B8%20%EC%97%86%EC%9D%B4-14877f?style=for-the-badge"></a>
   <a href="https://bomigrace-byte.github.io/crossroads-of-thought/"><img alt="프로젝트 소개 페이지" src="https://img.shields.io/badge/%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%20%EC%86%8C%EA%B0%9C-GitHub%20Pages-7559c2?style=for-the-badge"></a>
   <img alt="Claude · Gemini" src="https://img.shields.io/badge/LLM-Claude%20%C2%B7%20Gemini-e2635b?style=for-the-badge">
   <img alt="Python" src="https://img.shields.io/badge/Python-FastAPI%20%C2%B7%20SQLite-d29b1c?style=for-the-badge">
 </p>
+
+<p align="center"><sub>무료 서버라 처음 열 때 1~2분 걸릴 수 있어요 · claude.ai 계정이 있다면 <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">claude.ai 버전</a>도 있어요</sub></p>
 
 <p align="center">
   <a href="#story">이야기</a> &nbsp;·&nbsp;
@@ -148,8 +150,22 @@ AI가 정답을 말하면 생각은 거기서 멈춥니다. 이 서비스의 AI�
 | `bcbda17c` | **예시를 베끼지 않게 하다.** 프롬프트 속 좋은 예시가 결과에 거의 그대로 두 번 나왔다. 예시는 형식만 보여주도록 바꾸고, 최근에 쓴 개념은 반복하지 않게 했다. |
 | `16cce929` | **비율을 2 : 2로 바꾸다.** 평가를 근거로 PRD의 60 : 40을 고쳤다. 다른 분야 연결은 입력과 거리가 먼 분야의 같은 구조로 옮겼다. |
 | `1be12d1e` | **누구나 떠올릴 개념을 먼저 지우다.** 연결을 고르기 전에 대표 개념을 떠올리고 빼는 단계를 넣었다. 문장 입력은 전제와 반례로 넓히고, 이름만 다른 같은 비유도 반복하지 않게 했다. |
+| `5bfafeec` | **결론으로 끝내지 않게 하다.** 설명이 "결국 만족은 …에서 생겨납니다"처럼 답을 정해 주고 있었다. 마지막 문장은 두 개념이 갈리는 지점으로 끝내게 하고, 서버도 결론으로 시작하는 마지막 문장을 되돌린다. 배포 서버의 실제 설명은 "…사이에는 미묘한 경계가 있습니다"로 끝났다. |
 
-<sub>마지막 버전은 Claude의 자체 평가([기록](docs/eval/2026-12-06-self-eval.md))까지만 거쳤습니다. 생성과 채점을 같은 모델이 해서 점수가 후하게 나올 수 있어, 다음 사용자 평가로 확인할 예정입니다. 전체 결정과 근거는 [task.md](task.md)에 있습니다.</sub>
+<sub>`1be12d1e` 이후 버전은 Claude의 자체 평가([기록](docs/eval/2026-12-06-self-eval.md))와 실제 실행 결과까지만 거쳤습니다. 생성과 채점을 같은 모델이 해 점수가 후하게 나올 수 있어, 지인 테스트의 평가로 확인할 예정입니다. 전체 결정과 근거는 [task.md](task.md)에 있습니다.</sub>
+
+### 운영하며 배운 것 — 무료로 띄운다는 것
+
+지인에게 링크 하나로 보내려고 서버를 Gemini 무료 등급으로 배포했습니다. 처음 연결이 나오기까지 **190초**가 걸렸습니다. 직접 재 보니 모델마다 사정이 달랐습니다.
+
+| 관찰 | 대응 |
+|---|---|
+| 가장 좋은 모델이 하루 20번 요청에서 막힌다 | 하루 한도를 다 쓴 모델은 그날 건너뛰고 다음 모델로 (3.8-flash → 3.5-flash → 3.5-flash-lite) |
+| 응답 없이 5분 동안 멈추는 모델이 있다 | 한 요청은 40초에서 끊고 다음 모델로 |
+| 붐비는 모델에 재시도를 거듭하면 모두가 기다린다 | 한 번 붐빈 모델은 10분간 건너뛰어, 다음 사람은 바로 되는 모델로 시작 |
+| 한 탐색 도중 모델을 바꾸면 Gemini의 생각 서명이 맞지 않을 수 있다 | 모델은 새 탐색을 시작할 때만 바꾼다 |
+
+같은 입력이 **190초 → 85초 → 3초**가 되었습니다. 대신 빠른 모델은 '에코체임버'처럼 예전에 뻔하다고 평가받은 개념을 다시 꺼내기도 해서, 속도와 연결 품질 사이의 선택이 다음 숙제로 남았습니다.
 
 <br>
 
@@ -165,7 +181,7 @@ AI가 정답을 말하면 생각은 거기서 멈춥니다. 이 서비스의 AI�
 
 **🟣 검증용 · claude.ai 아티팩트**
 
-API 비용 없이 연결·질문 품질을 검증합니다.
+API 비용 없이 연결·질문 품질을 검증합니다. 보는 사람의 claude.ai 계정으로 돌아가서, 만든 사람이 직접 평가하며 프롬프트를 다듬는 데 씁니다.
 
 - 단일 HTML 페이지 (`artifact.html`)
 - 보는 사람의 claude.ai 계정으로 Claude 호출
@@ -177,9 +193,11 @@ API 비용 없이 연결·질문 품질을 검증합니다.
 
 **🟢 운영용 · Python 에이전트**
 
-Claude API의 도구 사용으로 Core Loop를 운영합니다.
+도구를 쓰는 에이전트가 Core Loop를 돌리는 서버입니다. [Render에 배포](https://crossroads-of-thought.onrender.com)해 누구나 로그인 없이 씁니다.
 
 - FastAPI + SQLite + 웹 UI (`crossroads/`, `static/`)
+- 모델은 Claude 또는 Gemini (지금 배포는 Gemini 무료 등급)
+- 브라우저마다 익명 ID로 기록·사고지도·평가를 분리
 - 카드·질문 평가를 프롬프트 버전과 모델 이름과 함께 기록
 - Concept과 Connection을 나눠 저장해 사고지도와 개인화에 대비
 - 저장은 AI를 거치지 않는 코드 경로라 응답을 잃지 않음
@@ -334,7 +352,7 @@ tests/              테스트 (Claude API 대신 각본대로 답하는 가짜 �
 <p align="center">
   <b>좋은 답보다 좋은 연결을.<br>좋은 연결보다, 당신이 새로 갖게 될 생각 하나를.</b>
   <br><br>
-  <a href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">직접 걸어보기</a> · <a href="https://bomigrace-byte.github.io/crossroads-of-thought/">프로젝트 소개 페이지</a> · <a href="#top">맨 위로</a>
+  <a href="https://crossroads-of-thought.onrender.com">직접 걸어보기</a> · <a href="https://bomigrace-byte.github.io/crossroads-of-thought/">프로젝트 소개 페이지</a> · <a href="#top">맨 위로</a>
   <br><br>
   <sub>생각의 교차로 · Crossroads of Thought · Claude와 함께 설계하고 만들었습니다.</sub>
 </p>

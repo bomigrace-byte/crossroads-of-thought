@@ -124,7 +124,7 @@ footer .end{font:700 clamp(22px,3vw,30px)/1.4 var(--serif);margin-bottom:20px;te
  <h1>하나의 생각에서<br>네 갈래 길로.</h1>
  <p class="lede">생각의 교차로는 답을 주는 서비스가 아닙니다. 지금 떠오른 생각 하나를 서로 다른 분야의 개념과 이어 보고, 그 교차점에서 스스로 생각해볼 질문 하나를 건넵니다. 남는 것은 AI의 설명이 아니라, 당신이 새로 갖게 된 생각입니다.</p>
  <div class="actions">
-  <a class="btn" href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">직접 걸어보기</a>
+  <a class="btn" href="https://crossroads-of-thought.onrender.com">직접 걸어보기</a>
   <a class="btn ghost" href="https://github.com/bomigrace-byte/crossroads-of-thought">GitHub</a>
  </div>
 
@@ -141,7 +141,7 @@ footer .end{font:700 clamp(22px,3vw,30px)/1.4 var(--serif);margin-bottom:20px;te
   <div class="road" style="--k:var(--c3)"><span class="t"><i></i>대비·긴장</span><b>필요와 욕구</b><q>꼭 필요해서 사는 걸까, 갖고 싶어서 사는 걸까?</q></div>
   <div class="road" style="--k:var(--c4)"><span class="t"><i></i>예상 밖</span><b>알고리즘 추천</b><q>내가 원하는 것은 정말 내가 고른 걸까?</q></div>
  </div>
- <p class="cap">실제 탐색 기록에서 가져온 교차로입니다. '욕망'이라는 한 단어에서 네 갈래 길이 났습니다.</p>
+ <p class="cap">실제 탐색 기록에서 가져온 교차로입니다. '욕망'이라는 한 단어에서 네 갈래 길이 났습니다. 무료 서버라 처음 열 때 1~2분 걸릴 수 있어요.</p>
 </section>
 
 <div class="journey wrap">
@@ -224,8 +224,18 @@ footer .end{font:700 clamp(22px,3vw,30px)/1.4 var(--serif);margin-bottom:20px;te
    <li><code>bcbda17c</code><div><b>예시를 베끼지 않게 하다</b><br><span class="mute">프롬프트 속 좋은 예시가 결과에 거의 그대로 두 번 나왔다. 예시는 형식만 보여주도록 바꾸고, 최근에 쓴 개념은 반복하지 않게 했다.</span></div></li>
    <li><code>16cce929</code><div><b>비율을 2 : 2로 바꾸다</b><br><span class="mute">평가를 근거로 PRD의 60 : 40을 고쳤다. 다른 분야 연결은 입력과 거리가 먼 분야의 같은 구조로 옮겼다.</span></div></li>
    <li><code>1be12d1e</code><div><b>누구나 떠올릴 개념을 먼저 지우다</b><br><span class="mute">연결을 고르기 전에 대표 개념을 떠올리고 빼는 단계를 넣었다. 문장 입력은 전제와 반례로 넓히고, 이름만 다른 같은 비유도 반복하지 않게 했다.</span></div></li>
+   <li><code>5bfafeec</code><div><b>결론으로 끝내지 않게 하다</b><br><span class="mute">설명이 "결국 만족은 …에서 생겨납니다"처럼 답을 정해 주고 있었다. 마지막 문장은 두 개념이 갈리는 지점으로 끝내게 했고, 실제 설명은 "…사이에는 미묘한 경계가 있습니다"로 끝났다.</span></div></li>
   </ol>
-  <p style="margin-top:22px"><small class="mute">마지막 버전은 Claude의 자체 평가(생성과 채점을 같은 모델이 해 후하게 나올 수 있음)까지만 거쳤고, 다음 사용자 평가로 확인할 예정입니다.</small></p>
+  <p style="margin-top:22px"><small class="mute"><code>1be12d1e</code> 이후 버전은 Claude의 자체 평가(생성과 채점을 같은 모델이 해 후하게 나올 수 있음)와 실제 실행까지만 거쳤고, 지인 테스트의 평가로 확인할 예정입니다.</small></p>
+  <h3 style="margin-top:40px;font-size:24px">무료로 띄운다는 것</h3>
+  <p>지인에게 링크 하나로 보내려고 서버를 Gemini 무료 등급으로 배포했습니다. 처음 연결이 나오기까지 190초가 걸렸습니다. 가장 좋은 모델은 하루 20번에서 막혔고, 어떤 모델은 응답 없이 5분을 멈췄습니다.</p>
+  <ol class="timeline">
+   <li><code>한도</code><div><b>하루 한도를 다 쓴 모델은 그날 건너뛴다</b><br><span class="mute">3.8-flash → 3.5-flash → 3.5-flash-lite 순서로 넘어간다.</span></div></li>
+   <li><code>40초</code><div><b>멈춘 요청은 끊는다</b><br><span class="mute">한 요청이 40초를 넘으면 다음 모델로.</span></div></li>
+   <li><code>10분</code><div><b>붐빈 모델은 잠시 쉬게 한다</b><br><span class="mute">한 번 붐빈 모델은 10분간 건너뛰어, 다음 사람은 바로 되는 모델로 시작한다. 모델은 새 탐색을 시작할 때만 바꾼다.</span></div></li>
+  </ol>
+  <p class="pull">190초 → 85초 → 3초.</p>
+  <p>대신 빠른 모델은 '에코체임버'처럼 예전에 뻔하다고 평가받은 개념을 다시 꺼내기도 했습니다. 속도와 연결 품질 사이의 선택이 다음 숙제로 남았습니다.</p>
  </section>
 
  <section class="stop read" id="build" style="--k:var(--c4)">
@@ -233,8 +243,8 @@ footer .end{font:700 clamp(22px,3vw,30px)/1.4 var(--serif);margin-bottom:20px;te
   <h2>검증은 가볍게, 운영은 단단하게</h2>
   <p>같은 연결 원칙을 두 그릇에 담았습니다. 원칙 텍스트는 한 곳(<code>crossroads/prompts.py</code>의 <code>PRINCIPLES</code>)에만 있고, 스크립트 하나로 두 버전에 똑같이 반영됩니다.</p>
   <div class="cols">
-   <div class="sheet" style="border-top:6px solid var(--c2)"><h3>검증용 · claude.ai 아티팩트</h3><p class="mute" style="margin:0">보는 사람의 claude.ai 계정으로 Claude를 불러, API 비용 없이 품질을 검증합니다.</p><ul><li>단일 HTML 페이지</li><li>카드·질문 평가 버튼과 프롬프트 버전 기록</li><li>각자의 기록은 본인 계정에만 저장</li></ul></div>
-   <div class="sheet" style="border-top:6px solid var(--c1)"><h3>운영용 · Python 에이전트</h3><p class="mute" style="margin:0">Claude API의 도구 사용으로 Core Loop를 돌리는 서버입니다.</p><ul><li>FastAPI + SQLite, 웹 UI</li><li>Concept과 Connection을 나눠 저장해 사고지도와 개인화에 대비</li><li>저장은 AI를 거치지 않는 코드 경로라 응답을 잃지 않음</li></ul></div>
+   <div class="sheet" style="border-top:6px solid var(--c2)"><h3>검증용 · claude.ai 아티팩트</h3><p class="mute" style="margin:0">보는 사람의 claude.ai 계정으로 Claude를 불러, API 비용 없이 품질을 검증합니다. 만든 사람이 직접 평가하며 프롬프트를 다듬는 데 씁니다.</p><ul><li>단일 HTML 페이지</li><li>카드·질문 평가 버튼과 프롬프트 버전 기록</li><li>각자의 기록은 본인 계정에만 저장</li></ul></div>
+   <div class="sheet" style="border-top:6px solid var(--c1)"><h3>운영용 · Python 에이전트</h3><p class="mute" style="margin:0">도구를 쓰는 에이전트가 Core Loop를 돌리는 서버입니다. <a href="https://crossroads-of-thought.onrender.com">Render에 배포</a>해 누구나 로그인 없이 씁니다.</p><ul><li>FastAPI + SQLite, 웹 UI</li><li>모델은 Claude 또는 Gemini (지금 배포는 Gemini 무료 등급)</li><li>브라우저마다 익명 ID로 기록·사고지도·평가를 분리</li><li>Concept과 Connection을 나눠 저장해 사고지도와 개인화에 대비</li><li>저장은 AI를 거치지 않는 코드 경로라 응답을 잃지 않음</li></ul></div>
   </div>
   <h3 style="margin-top:28px">에이전트의 도구</h3>
   <div class="tools"><code>lookup_thought_map</code><code>present_connections</code><code>present_exploration</code></div>
@@ -257,7 +267,7 @@ footer .end{font:700 clamp(22px,3vw,30px)/1.4 var(--serif);margin-bottom:20px;te
 <footer><div class="wrap">
  <p class="end">좋은 답보다 좋은 연결을.<br>좋은 연결보다, 당신이 새로 갖게 될 생각 하나를.</p>
  <div class="actions">
-  <a class="btn" href="https://claude.ai/artifact/3cP3xYkW55cvs7mvP2gdyQ">직접 걸어보기</a>
+  <a class="btn" href="https://crossroads-of-thought.onrender.com">직접 걸어보기</a>
   <a class="btn ghost" href="https://github.com/bomigrace-byte/crossroads-of-thought">GitHub 저장소</a>
  </div>
  <p class="mute" style="margin-top:22px"><small>생각의 교차로 · Crossroads of Thought · Claude와 함께 설계하고 만들었습니다.</small></p>
